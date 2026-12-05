@@ -2,8 +2,122 @@ import { createFileRoute, Link, notFound, redirect } from '@tanstack/react-route
 import { mergeWorkLocale } from '../lib/workCaseMerge'
 import { workCaseArPatch } from '../lib/workCaseLocales.ar'
 import { useI18n } from '../lib/i18n'
+import { OrangeCard } from '../components/ui/OrangeCard'
 
 const projects = {
+  'al-khareeta': {
+    title: '3al El Khareeta',
+    titleAccent: 'Khareeta',
+    category: 'Local SEO • Egypt',
+    tagline: 'A local SEO company we built ourselves, to put Egyptian businesses on the map. Literally.',
+    meta: ['2026 Venture', 'Built by Jayed'],
+    image: '/images/alkhareeta.jpg',
+    challenge: {
+      heading: 'Great local businesses, invisible on the map.',
+      body: [
+        'Most customers in Egypt now find a pharmacy, clinic, restaurant or workshop by searching Google Maps. Yet many of the best local businesses have no profile, wrong hours, a misplaced pin or a handful of old reviews.',
+        'Agencies sell them ads they do not need. What they need is simpler: to show up, look trustworthy, and be easy to reach when someone nearby searches.',
+      ],
+    },
+    solution: {
+      heading: 'Local SEO, done properly and in Egyptian Arabic.',
+      body: 'We turned what we learned writing our Local SEO Bible into a company. 3al El Khareeta ("on the map") sets up and fixes Google Business Profiles, builds a steady review habit, and keeps listings accurate, with a friendly brand that speaks to shop owners in their own language.',
+      features: [
+        { name: 'Profile setup and cleanup', desc: 'Correct name, category, hours, photos and pin, so the business shows up for the right searches.' },
+        { name: 'Reviews that keep coming', desc: 'Simple ways for happy customers to leave reviews, and replies that build trust with new ones.' },
+        { name: 'A brand people remember', desc: 'A playful Arabic identity with a map pin and five stars, made for shop windows and WhatsApp.' },
+      ],
+    },
+    metrics: [
+      { value: '📍', label: 'Focused on Google Maps visibility', icon: '🗺️' },
+      { value: '5★', label: 'Built around reviews and trust', icon: '⭐' },
+      { value: '100%', label: 'Built and run by Jayed', icon: '🛠️' },
+    ],
+    stack: ['Local SEO', 'Google Business Profile', 'Review strategy', 'Brand identity', 'Arabic content'],
+    impactQuote: '"If your customers cannot find you on the map, you are closed to them."',
+  },
+  'emara-designs': {
+    title: 'Emara Designs',
+    titleAccent: 'Designs',
+    category: 'Architecture • Egypt & Oman',
+    tagline: 'One studio, three products: a website that wins projects, a system that runs them, and an app that keeps clients close.',
+    meta: ['2026 Project', 'Website • ERP/CRM • Mobile App'],
+    image: '/images/emara.jpg',
+    challenge: {
+      heading: 'Award-winning design work, run on spreadsheets and WhatsApp.',
+      body: [
+        'Emara Designs has designed and delivered residential and commercial spaces in Cairo and Muscat since 2012. Their work wins awards, but the business behind it ran on scattered files, chat threads and phone calls.',
+        'Clients wanted to see progress without chasing the team. The team wanted one place for projects, approvals and money. And the website needed to show the work at the level it deserved, in Arabic and English.',
+      ],
+    },
+    solution: {
+      heading: 'A full digital studio, built as one system.',
+      body: 'We designed and built three connected products. The marketing site presents the portfolio and turns visitors into leads. The ERP/CRM tracks every lead, project, approval and payment. The client app puts the site in the client\'s pocket, with dated daily photos, one-tap approvals and a clear financial record.',
+      features: [
+        {
+          name: 'Marketing website',
+          desc: 'A bilingual, image-led site that shows the portfolio, services and awards, and sends qualified leads straight into the CRM.',
+        },
+        {
+          name: 'ERP / CRM system',
+          desc: 'One back office for leads, projects, materials, approvals and finances, replacing spreadsheets and chat threads.',
+        },
+        {
+          name: 'Client mobile app',
+          desc: 'Daily dated site photos, material and change approvals in one tap, and a clear payment history for every client.',
+        },
+      ],
+    },
+    metrics: [
+      { value: '3', label: 'Connected products in one system', icon: '🧩' },
+      { value: '2', label: 'Countries: Egypt and Oman', icon: '🌍' },
+      { value: 'Daily', label: 'Site updates in every client\'s pocket', icon: '📱' },
+    ],
+    stack: ['Marketing website', 'ERP / CRM', 'Mobile app', 'Arabic & English', 'UI/UX design'],
+    impactQuote: '"From first lead to final handover, in one system."',
+    liveUrl: 'https://emaradesigns.com/',
+  },
+  samama: {
+    title: 'Samama',
+    titleAccent: 'Samama',
+    category: 'E-commerce • Egypt',
+    tagline: 'A home décor brand that launched ready to sell, and secured 40k+ in sales at launch.',
+    meta: ['2026 Project', 'Consulting & UX'],
+    image: '/images/samama.jpg',
+    challenge: {
+      heading: 'A beautiful brand, a big launch, and no room for a slow store.',
+      body: [
+        'Samama makes mirrors and wall art for people who want their rooms to feel like them. They had the products and the brand. What they did not have was a clear answer on how to build the store, what to run it on, and how to make sure it could take a launch-day rush.',
+        'Picking the wrong platform would have meant months of rework. Picking an expensive one would have eaten the margin before the first sale.',
+      ],
+    },
+    solution: {
+      heading: 'The right foundation, then a store that sells.',
+      body: 'We consulted on the infrastructure and the platform choice, matching it to their size, budget and payment needs in Egypt. Then we reviewed the shopping journey and directed the UI: clearer product pages, a calmer checkout and visual direction that let the products lead.',
+      features: [
+        {
+          name: 'Infrastructure consulting',
+          desc: 'What to build on, what to pay for, and what to skip, so the store could launch fast and scale without a rebuild.',
+        },
+        {
+          name: 'UX enhancements',
+          desc: 'A shorter path from product to checkout, with trust details like payment options, returns and delivery times up front.',
+        },
+        {
+          name: 'UI direction',
+          desc: 'Visual guidance that kept the brand soft and dreamy while making every page easy to shop.',
+        },
+      ],
+    },
+    metrics: [
+      { value: '40k+', label: 'Secured in sales on launch', icon: '🛒' },
+      { value: '3', label: 'Areas: infrastructure, UX and UI', icon: '🧭' },
+      { value: 'Day 1', label: 'Ready to sell at launch', icon: '🚀' },
+    ],
+    stack: ['Infrastructure consulting', 'E-commerce platform', 'UX audit', 'UI direction'],
+    impactQuote: '"The best stack is the one that lets you sell on day one."',
+    liveUrl: 'https://www.samama.shop/',
+  },
   'quran-tutors': {
     title: 'Quran Tutors',
     titleAccent: 'Tutors',
@@ -126,9 +240,9 @@ const projects = {
     category: 'Strategic Advisory • Egypt',
     tagline: 'The most valuable work we have ever done was not built — it was spoken.',
     meta: ['2025', 'Strategic Advisory'],
-    image: '/images/surra.png',
+    image: '/images/surra.jpg',
     brief: {
-      heading: 'They came ready to build. 💰',
+      heading: 'They came ready to build.',
       body: [
         'Surra had a clear vision: a gold-buying app — think Sabika, but their own. The idea was real, the market appetite seemed obvious, and they had a budget to match. What they needed, they thought, was a development team to start building.',
         'But before we write a single line of code, we do something most agencies skip: we sit down with the client and pressure-test the business behind the product. Every assumption, every number, every operational dependency.',
@@ -224,6 +338,47 @@ export const Route = createFileRoute('/work_/$slug')({
   },
 })
 
+/** Orange hero card shared by every case study. */
+function CaseHero({ title, category, tagline, meta, crumb, t }: {
+  title: React.ReactNode
+  category: string
+  tagline: string
+  meta: readonly string[]
+  crumb: string
+  t: ReturnType<typeof useI18n>['t']
+}) {
+  return (
+    <OrangeCard className="mx-3 mt-3 md:mx-4 md:mt-4">
+      <div className="mx-auto flex min-h-[min(68vh,620px)] max-w-7xl flex-col justify-end px-8 pb-14 pt-36">
+        <nav aria-label="Breadcrumb" className="mb-auto flex items-center gap-2 font-mono text-[12px] text-white/75">
+          <Link to="/" className="text-white/75 no-underline hover:text-white">{t.nav.home}</Link>
+          <span>/</span>
+          <Link to="/projects" className="text-white/75 no-underline hover:text-white">{t.nav.work}</Link>
+          <span>/</span>
+          <span className="text-white">{crumb}</span>
+        </nav>
+        <div className="flex flex-col justify-between gap-8 pt-12 md:flex-row md:items-end">
+          <div className="max-w-3xl">
+            <span className="mb-6 inline-block rounded-full bg-white/20 px-4 py-1.5 text-[13px] font-medium text-white">{category}</span>
+            <h1 className="mb-6 font-semibold leading-none text-white [text-shadow:0_2px_24px_rgba(120,20,0,0.35)]" style={{ fontSize: 'clamp(2.75rem, 6vw, 5rem)' }}>
+              {title}
+            </h1>
+            <p className="max-w-xl text-xl leading-relaxed text-white/90">{tagline}</p>
+          </div>
+          <div className="flex shrink-0 flex-col gap-3 text-sm">
+            {meta.map((m) => (
+              <div key={m} className="flex items-center gap-3">
+                <span className="h-px w-10 bg-white/50" />
+                <span className="font-medium text-white">{m}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </OrangeCard>
+  )
+}
+
 export function ProjectDetailPageInner({ slug }: { slug: string }) {
   const { t, lang } = useI18n()
   const project = projects[slug as keyof typeof projects]
@@ -245,42 +400,13 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
         className="min-h-screen bg-[var(--c-bg)] text-[var(--c-hi)]"
       >
         {/* ─── HERO ─── */}
-        <section className="relative pt-32 pb-20 bg-[var(--c-bg)]">
-          <div className="max-w-7xl mx-auto px-8 relative z-10">
-            <nav className="flex items-center gap-2 text-xs font-mono text-[var(--c-muted)] mb-8">
-              <Link to="/" className="no-underline hover:text-[var(--c-body)] transition-colors">{t.nav.home}</Link>
-              <span>/</span>
-              <Link to="/projects" className="no-underline hover:text-[var(--c-body)] transition-colors">{t.nav.work}</Link>
-              <span>/</span>
-              <span className="text-[var(--c-body)]">{display.title}</span>
-            </nav>
-
-            <span className="inline-block px-4 py-1.5 rounded-full bg-[#F55E00]/10 border border-[#F55E00]/20 text-[#F55E00] text-xs font-bold uppercase tracking-widest mb-8">
-              {display.category}
-            </span>
-
-            <div className="max-w-4xl">
-              <h1 className="font-extrabold tracking-tighter leading-none mb-8" style={{ fontSize: 'clamp(3rem, 7vw, 6rem)' }}>
-                {display.title}
-              </h1>
-              <p className="text-xl text-[var(--c-body)] leading-relaxed max-w-2xl mb-10">
-                {display.tagline}
-              </p>
-              <div className="flex items-center gap-6">
-                {display.meta.map((m: string) => (
-                  <div key={m} className="flex items-center gap-3">
-                    <span className="w-8 h-px bg-[var(--c-border)]" />
-                    <span className="text-[var(--c-muted)] text-sm font-semibold">{m}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+        <section className="relative pb-20 bg-[var(--c-bg)]">
+          <CaseHero title={<>{display.title}</>} category={display.category} tagline={display.tagline} meta={display.meta} crumb={display.title} t={t} />
 
           {/* Logo panel */}
-          <div className="max-w-7xl mx-auto px-8 mt-16">
-            <div className="relative rounded-2xl overflow-hidden flex items-center justify-center py-20" style={{ background: 'linear-gradient(135deg, #2A1A08 0%, #4A2E10 50%, #2A1A08 100%)' }}>
-              <img src={display.image} alt={display.title} className="h-56 w-auto object-contain drop-shadow-2xl" />
+          <div className="max-w-7xl mx-auto px-8 mt-12">
+            <div className="relative overflow-hidden rounded-2xl" style={{ aspectRatio: '21/9' }}>
+              <img src={display.image} alt={display.title} className="h-full w-full object-cover" />
             </div>
           </div>
         </section>
@@ -289,8 +415,8 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
         <section className="py-24 bg-[var(--c-surface)]">
           <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-12 gap-12">
             <div className="md:col-span-5">
-              <h2 className="text-xs font-bold text-[#F55E00] uppercase tracking-widest mb-4">{t.workCaseStudy.advisoryBrief}</h2>
-              <h3 className="font-bold text-[var(--c-hi)] leading-tight" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)' }}>
+              <h2 className="text-xs font-semibold text-[#F55E00] mb-4">{t.workCaseStudy.advisoryBrief}</h2>
+              <h3 className="font-semibold text-[var(--c-hi)] leading-tight" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)' }}>
                 {display.brief.heading}
               </h3>
             </div>
@@ -304,8 +430,8 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
         <section className="py-24 bg-[var(--c-bg)]">
           <div className="max-w-7xl mx-auto px-8">
             <div className="max-w-3xl mb-14">
-              <h2 className="text-xs font-bold text-[#F55E00] uppercase tracking-widest mb-4">{t.workCaseStudy.advisoryFindings}</h2>
-              <h3 className="font-bold text-[var(--c-hi)] mb-6" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)' }}>
+              <h2 className="text-xs font-semibold text-[#F55E00] mb-4">{t.workCaseStudy.advisoryFindings}</h2>
+              <h3 className="font-semibold text-[var(--c-hi)] mb-6" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)' }}>
                 {display.findings.heading}
               </h3>
               <p className="text-lg text-[var(--c-body)] leading-relaxed">{display.findings.body}</p>
@@ -314,7 +440,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {display.findings.points.map((pt: { name: string; desc: string }, i: number) => (
                 <div key={pt.name} className="p-8 rounded-2xl bg-[var(--c-surface)] border border-[var(--c-border)]">
-                  <div className="w-8 h-8 rounded-full bg-[#E8003D]/10 border border-[#E8003D]/20 flex items-center justify-center text-[#E8003D] text-xs font-bold mb-5">
+                  <div className="w-8 h-8 rounded-full bg-[#E8003D]/10 border border-[#E8003D]/20 flex items-center justify-center text-[#E8003D] text-xs font-semibold mb-5">
                     {String(i + 1).padStart(2, '0')}
                   </div>
                   <h4 className="font-semibold text-[var(--c-hi)] mb-3">{pt.name}</h4>
@@ -328,7 +454,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
         {/* ─── WHAT WE SAID ─── */}
         <section className="py-24 bg-[var(--c-surface)]">
           <div className="max-w-7xl mx-auto px-8">
-            <h2 className="text-xs font-bold text-[#F55E00] uppercase tracking-widest mb-8">{t.workCaseStudy.advisorySaid}</h2>
+            <h2 className="text-xs font-semibold text-[#F55E00] mb-8">{t.workCaseStudy.advisorySaid}</h2>
             <blockquote className="max-w-3xl text-2xl font-semibold text-[var(--c-hi)] leading-relaxed border-s-2 border-[#F55E00]/50 ps-8 text-start">
               {display.whatWeSaid}
             </blockquote>
@@ -339,8 +465,8 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
         <section className="py-24 bg-[var(--c-bg)]">
           <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-12 gap-12">
             <div className="md:col-span-5">
-              <h2 className="text-xs font-bold text-[#F55E00] uppercase tracking-widest mb-4">{t.workCaseStudy.advisoryOutcome}</h2>
-              <h3 className="font-bold text-[var(--c-hi)] leading-tight" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)' }}>
+              <h2 className="text-xs font-semibold text-[#F55E00] mb-4">{t.workCaseStudy.advisoryOutcome}</h2>
+              <h3 className="font-semibold text-[var(--c-hi)] leading-tight" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)' }}>
                 {display.outcome.heading}
               </h3>
             </div>
@@ -355,11 +481,11 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
           <div className="max-w-3xl mx-auto px-8">
             <div className="relative p-10 rounded-2xl bg-[var(--c-glass-xs)] border border-[var(--c-gborder-md)]">
               <span className="absolute top-6 start-8 text-[5rem] leading-none font-serif text-[#F55E00] opacity-[0.12] select-none">"</span>
-              <blockquote className="relative z-10 text-xl text-[var(--c-body)] leading-relaxed italic mb-8 text-start">
+              <blockquote className="relative z-10 text-xl text-[var(--c-body)] leading-relaxed mb-8 text-start">
                 {display.clientQuote.text}
               </blockquote>
               <footer className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#F55E00]/30 to-[#E8003D]/20 border border-[var(--c-border)] flex items-center justify-center text-[var(--c-hi)] text-sm font-bold shrink-0">
+                <div className="w-9 h-9 rounded-full bg-[#F55E00]/30 border border-[var(--c-border)] flex items-center justify-center text-[var(--c-hi)] text-sm font-semibold shrink-0">
                   {display.clientQuote.name.charAt(0)}
                 </div>
                 <div>
@@ -375,7 +501,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
         <section className="py-24 bg-[var(--c-bg)]">
           <div className="max-w-4xl mx-auto px-8 text-center">
             <p className="text-[6rem] leading-none font-serif text-[#F55E00] opacity-20 select-none mb-2">"</p>
-            <p className="text-2xl font-semibold text-[var(--c-hi)] leading-relaxed italic -mt-12">
+            <p className="text-2xl font-semibold text-[var(--c-hi)] leading-relaxed -mt-12">
               {display.impactQuote}
             </p>
           </div>
@@ -385,10 +511,9 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
         <section className="py-24 bg-[var(--c-bg)]">
           <div className="max-w-7xl mx-auto px-8">
             <div className="relative bg-[var(--c-surface)] rounded-3xl p-14 overflow-hidden border border-[var(--c-border)]">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-[#F55E00]/10 blur-[120px] rounded-full translate-x-1/2 -translate-y-1/2 pointer-events-none" />
               <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
                 <div className="max-w-2xl text-start">
-                  <h2 className="font-extrabold text-[var(--c-hi)] leading-none mb-4" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.5rem)' }}>
+                  <h2 className="font-semibold text-[var(--c-hi)] leading-none mb-4" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.5rem)' }}>
                     {t.workCaseStudy.ctaAdvisoryLine1}{' '}
                     <span className="text-[#F55E00]">{t.workCaseStudy.ctaAdvisoryAccent}</span>
                   </h2>
@@ -396,7 +521,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
                 </div>
                 <Link
                   to="/quote"
-                  className="no-underline shrink-0 inline-flex items-center gap-3 bg-[#F55E00] text-white px-8 py-4 rounded-full text-base font-bold hover:bg-[#FF7A2D] transition-colors"
+                  className="no-underline shrink-0 inline-flex items-center gap-3 bg-[#F55E00] text-white px-8 py-4 rounded-full text-base font-semibold hover:bg-[#FF7A2D] transition-colors"
                 >
                   {t.workPage.startProject}
                 </Link>
@@ -427,56 +552,24 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
     >
 
       {/* ─── HERO ─── */}
-      <section className="relative pt-32 pb-20 overflow-hidden bg-[var(--c-bg)]">
-        <div className="max-w-7xl mx-auto px-8 relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
-            {/* Left: category + title + tagline */}
-            <div className="max-w-3xl">
-              {/* Breadcrumb */}
-              <nav className="flex items-center gap-2 text-xs font-mono text-[var(--c-muted)] mb-6">
-                <Link to="/" className="no-underline hover:text-[var(--c-body)] transition-colors">{t.nav.home}</Link>
-                <span>/</span>
-                <Link to="/projects" className="no-underline hover:text-[var(--c-body)] transition-colors">{t.nav.work}</Link>
-                <span>/</span>
-                <span className="text-[var(--c-body)]">{display.title}</span>
-              </nav>
-
-              <span className="inline-block px-4 py-1.5 rounded-full bg-[#F55E00]/10 border border-[#F55E00]/20 text-[#F55E00] text-xs font-bold uppercase tracking-widest mb-6">
-                {display.category}
-              </span>
-
-              <h1 className="font-extrabold tracking-tighter leading-none mb-6" style={{ fontSize: 'clamp(2.5rem, 6vw, 5rem)' }}>
-                {titleParts[0]}
-                <span className="text-[#F55E00]">{display.titleAccent}</span>
-                {titleParts[1]}
-              </h1>
-
-              <p className="text-xl text-[var(--c-body)] leading-relaxed max-w-xl">
-                {display.tagline}
-              </p>
-            </div>
-
-            {/* Right: meta */}
-            <div className="flex flex-col gap-3 text-sm shrink-0">
-              {display.meta.map((m) => (
-                <div key={m} className="flex items-center gap-3">
-                  <span className="w-10 h-px bg-[var(--c-border)]" />
-                  <span className="text-[var(--c-muted)] font-semibold">{m}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+      <section className="relative pb-20 overflow-hidden bg-[var(--c-bg)]">
+        <CaseHero
+          title={<>{titleParts[0]}<span className="text-[#FFE2A8]">{display.titleAccent}</span>{titleParts[1]}</>}
+          category={display.category}
+          tagline={display.tagline}
+          meta={display.meta}
+          crumb={display.title}
+          t={t}
+        />
 
         {/* Hero image */}
-        <div className="max-w-7xl mx-auto px-8">
+        <div className="max-w-7xl mx-auto px-8 mt-12">
           <div className="relative rounded-2xl overflow-hidden" style={{ aspectRatio: '21/9' }}>
             <img
               src={display.image}
               alt={display.title}
-              className="w-full h-full object-cover grayscale-[10%] hover:grayscale-0 transition-all duration-700 scale-105 hover:scale-100"
+              className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--c-bg)]/60 to-transparent" />
           </div>
         </div>
       </section>
@@ -485,8 +578,8 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
       <section className="py-24 bg-[var(--c-surface)]">
         <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-12 gap-12">
           <div className="md:col-span-5">
-            <h2 className="text-xs font-bold text-[#F55E00] uppercase tracking-widest mb-4">{t.workCaseStudy.challenge}</h2>
-            <h3 className="font-bold text-[var(--c-hi)] leading-tight" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)' }}>
+            <h2 className="text-xs font-semibold text-[#F55E00] mb-4">{t.workCaseStudy.challenge}</h2>
+            <h3 className="font-semibold text-[var(--c-hi)] leading-tight" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)' }}>
               {display.challenge.heading}
             </h3>
           </div>
@@ -511,7 +604,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
                 <img
                   src={display.image}
                   alt={`${display.title} solution`}
-                  className="rounded-xl w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="rounded-xl w-full h-full object-cover"
                   style={{ maxHeight: '360px' }}
                 />
               </div>
@@ -519,8 +612,8 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
 
             {/* Text */}
             <div className="w-full md:w-1/2">
-              <h2 className="text-xs font-bold text-[#F55E00] uppercase tracking-widest mb-4">{t.workCaseStudy.solution}</h2>
-              <h3 className="font-bold text-[var(--c-hi)] mb-6" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)' }}>
+              <h2 className="text-xs font-semibold text-[#F55E00] mb-4">{t.workCaseStudy.solution}</h2>
+              <h3 className="font-semibold text-[var(--c-hi)] mb-6" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)' }}>
                 {display.solution.heading}
               </h3>
               <p className="text-[var(--c-body)] text-lg leading-relaxed mb-8">
@@ -541,7 +634,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {/* Stack card (spans 2) */}
             <div className="md:col-span-2 bg-[var(--c-surface)] p-8 rounded-2xl border border-[var(--c-gborder-lo)]">
-              <h4 className="text-base font-bold text-[var(--c-hi)] mb-5">{t.workCaseStudy.stackTitle}</h4>
+              <h4 className="text-base font-semibold text-[var(--c-hi)] mb-5">{t.workCaseStudy.stackTitle}</h4>
               <div className="flex flex-wrap gap-3">
                 {display.stack.map((tag) => (
                   <span
@@ -558,8 +651,8 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
             <div className="bg-[#F55E00] text-white p-8 rounded-2xl flex flex-col justify-between">
               <span className="text-3xl">{display.metrics[0].icon}</span>
               <div>
-                <p className="text-3xl font-black tracking-tight">{display.metrics[0].value}</p>
-                <p className="text-sm opacity-80 font-bold mt-1 leading-snug">{display.metrics[0].label}</p>
+                <p className="text-3xl font-semibold tracking-tight">{display.metrics[0].value}</p>
+                <p className="text-sm opacity-80 font-semibold mt-1 leading-snug">{display.metrics[0].label}</p>
               </div>
             </div>
 
@@ -567,8 +660,8 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
             <div className="bg-[#0D3D36] text-[#67d9c9] p-8 rounded-2xl flex flex-col justify-between border border-[#67d9c9]/10">
               <span className="text-3xl">{display.metrics[1].icon}</span>
               <div>
-                <p className="text-3xl font-black tracking-tight">{display.metrics[1].value}</p>
-                <p className="text-sm opacity-80 font-bold mt-1 leading-snug">{display.metrics[1].label}</p>
+                <p className="text-3xl font-semibold tracking-tight">{display.metrics[1].value}</p>
+                <p className="text-sm opacity-80 font-semibold mt-1 leading-snug">{display.metrics[1].label}</p>
               </div>
             </div>
           </div>
@@ -579,9 +672,9 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
       <section className="py-24 bg-[var(--c-surface)]">
         <div className="max-w-7xl mx-auto px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-xs font-bold text-[#F55E00] uppercase tracking-widest mb-4">{t.workCaseStudy.impact}</h2>
+            <h2 className="text-xs font-semibold text-[#F55E00] mb-4">{t.workCaseStudy.impact}</h2>
             <h3
-              className="font-extrabold text-[var(--c-hi)] tracking-tight italic mb-4"
+              className="font-semibold text-[var(--c-hi)] tracking-tight mb-4"
               style={{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }}
             >
               {display.impactQuote}
@@ -591,10 +684,10 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
             {display.metrics.map((m) => (
               <div key={m.label} className="text-center group">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[var(--c-raised)] border border-[var(--c-border)] mb-5 transition-transform group-hover:scale-110 text-2xl">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[var(--c-raised)] border border-[var(--c-border)] mb-5 text-2xl">
                   {m.icon}
                 </div>
-                <h4 className="text-4xl font-black text-[var(--c-hi)] mb-2">{m.value}</h4>
+                <h4 className="text-4xl font-semibold text-[var(--c-hi)] mb-2">{m.value}</h4>
                 <p className="text-[var(--c-muted)] font-medium text-sm leading-relaxed">{m.label}</p>
               </div>
             ))}
@@ -607,13 +700,11 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
         <div className="max-w-7xl mx-auto px-8">
           <div className="relative bg-[var(--c-surface)] rounded-3xl p-14 overflow-hidden border border-[var(--c-border)]">
             {/* Glow blobs */}
-            <div className="absolute top-0 right-0 w-96 h-96 bg-[#F55E00]/10 blur-[120px] rounded-full translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#5C1A6E]/20 blur-[120px] rounded-full -translate-x-1/2 translate-y-1/2 pointer-events-none" />
 
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
               <div className="max-w-2xl">
                 <h2
-                  className="font-extrabold text-[var(--c-hi)] leading-none mb-4 text-start"
+                  className="font-semibold text-[var(--c-hi)] leading-none mb-4 text-start"
                   style={{ fontSize: 'clamp(2rem, 4.5vw, 3.5rem)' }}
                 >
                   {t.workCaseStudy.ctaStandardLine1}{' '}
@@ -623,7 +714,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
               </div>
               <Link
                 to="/quote"
-                className="no-underline shrink-0 inline-flex items-center gap-3 bg-[#F55E00] text-white px-8 py-4 rounded-full text-base font-bold hover:bg-[#FF7A2D] transition-colors"
+                className="no-underline shrink-0 inline-flex items-center gap-3 bg-[#F55E00] text-white px-8 py-4 rounded-full text-base font-semibold hover:bg-[#FF7A2D] transition-colors"
               >
                 {t.workPage.startProject}
               </Link>

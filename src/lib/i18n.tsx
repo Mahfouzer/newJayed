@@ -4,6 +4,7 @@ export type Lang = 'en' | 'ar'
 
 export const translations = {
   en: {
+    cookies: { text: 'We use cookies to see which pages people read. Nothing else.', accept: 'Accept', decline: 'No thanks' },
     nav: {
       home: 'Home',
       work: 'Projects',
@@ -19,6 +20,9 @@ export const translations = {
       cta2: 'See our work →',
     },
     themeToggle: {
+      settings: 'Settings',
+      theme: 'Theme',
+      language: 'Language',
       auto: 'Auto',
       light: 'Light',
       dark: 'Dark',
@@ -27,7 +31,7 @@ export const translations = {
       ariaDark: 'Theme: dark. Click to use system default.',
     },
     work: {
-      label: 'Our Work',
+      label: 'Our work',
       heading: 'Built and shipped.',
       seeAll: 'See all projects →',
       exploreCase: 'Explore the case',
@@ -37,6 +41,24 @@ export const translations = {
         tags: 'Tags',
       },
       showcase: [
+        {
+          title: 'Emara Designs',
+          desc: 'Marketing website, ERP/CRM system and a client mobile app for an architecture studio in Cairo and Muscat.',
+          overview:
+            'Our biggest build yet: a bilingual marketing site that wins projects, an ERP/CRM that runs them, and a mobile app that lets clients follow their site every day.',
+          industry: 'Architecture',
+          client: 'Emara Designs',
+          tags: ['Website', 'ERP / CRM', 'Mobile App'],
+        },
+        {
+          title: 'Samama',
+          desc: 'Home décor store that secured 40k+ in sales on launch.',
+          overview:
+            'We advised on the infrastructure and the platform to build the store on, then improved the UX and directed the UI so the launch felt ready from day one.',
+          industry: 'E-commerce',
+          client: 'Samama',
+          tags: ['Infrastructure', 'UX', 'UI Direction'],
+        },
         {
           title: 'Quran Tutors',
           desc: 'Online learning platform for Arabic and Islamic studies.',
@@ -74,7 +96,16 @@ export const translations = {
           tags: ['Stencil.js', 'TypeScript'],
         },
         {
-          title: 'Surra 💰',
+          title: '3al El Khareeta',
+          desc: 'An Egyptian local SEO company we built to put local businesses on the map.',
+          overview:
+            'Our own venture: a local SEO service for Egyptian businesses, from Google Business Profile setup to reviews and map rankings, so neighbourhood shops get found by the people next door.',
+          industry: 'Local SEO',
+          client: 'Jayed Venture',
+          tags: ['Local SEO', 'Google Maps', 'Branding'],
+        },
+        {
+          title: 'Surra',
           desc: 'A gold-buying app we talked a client out of building — and why that was the real work.',
           overview:
             "They came with a plan to build a gold-trading platform. We reviewed the business — the licensing, the operational costs, the competitive landscape — and told them the foundation wasn't ready. They listened. Nothing was built. That was the deliverable.",
@@ -92,15 +123,15 @@ export const translations = {
       }[],
     },
     services: {
-      label: 'What We Build',
+      label: 'What we build',
       heading: 'Three things. We do them well.',
       sub: "If you need something else, we'll tell you.",
       items: [
-        { title: 'Websites', body: 'Fast, clean, built to convert. No templates, no bloat.' },
-        { title: 'Mobile Apps', body: 'iOS and Android. Built once, works everywhere.' },
+        { title: 'Custom Business Websites', body: 'Fast, clean websites built to convert. No templates, no bloat. Usually 4–8 weeks.' },
+        { title: 'Mobile Apps for iOS & Android', body: 'Built once, works everywhere. Usually 10–16 weeks.' },
         {
-          title: 'E-commerce',
-          body: "Sell online without paying for a platform you'll never fully use.",
+          title: 'E-commerce Stores',
+          body: "Sell online without paying for a platform you'll never fully use. Usually 6–12 weeks.",
         },
       ] as { title: string; body: string }[],
     },
@@ -131,7 +162,7 @@ export const translations = {
       },
     },
     testimonials: {
-      label: 'Clients Say',
+      label: 'Clients say',
       heading: "They hired us. We built it. Here's what they said.",
       items: [
         {
@@ -242,7 +273,7 @@ export const translations = {
       ] as { label: string; to: string }[],
     },
     workPage: {
-      label: 'Our Work',
+      label: 'Our work',
       heading: 'Built and shipped.',
       sub: 'Real projects. Clear outcomes. No inflated case-study language.',
       startProject: 'Start your project →',
@@ -283,6 +314,8 @@ export const translations = {
         'We built Jayed because we were tired of watching clients pay for six features when they needed two. Tired of discovery calls that were really pitches. Tired of world-class promises and over-budget deliveries. So we built the alternative.',
       quote1: 'Good enough to get the job done.',
       quote2: "Honest enough to tell you when it isn't.",
+      rowsHeading: 'Built around how SMEs really work.',
+      rowTitles: ['Egyptian studio, Gulf clients', 'Arabic first, literally', 'Two features, not six'],
     },
     blogPage: {
       label: 'Journal',
@@ -302,25 +335,67 @@ export const translations = {
       ] as { icon: string; label: string; sub: string }[],
       preferEmail: 'Prefer email?',
     },
+    studio: {
+      receiptHeading: 'Good websites. Good apps. Good stores.',
+      receiptAccent: 'Good price.',
+      receiptPlace: 'Jayed Studio · Cairo',
+      receiptLines: [
+        ['Website, 4–8 weeks', 'quoted'],
+        ['Mobile app, 10–16 weeks', 'quoted'],
+        ['Discovery calls that are pitches', '0'],
+        ['Features you won’t use', '0'],
+        ['Hidden fees', '0'],
+        ['Upsell', '0'],
+      ] as [string, string][],
+      receiptTotal: 'Total',
+      receiptTotalValue: 'Exactly what we agreed',
+      receiptThanks: 'Thank you · see you after launch',
+      heroChip: 'Clients from San Francisco to Dubai',
+      heroCta: 'Get a quote',
+      shippedFor: 'Shipped for',
+      translateHeading: 'We say what we mean.',
+      weMeanLabel: 'What we mean',
+      weMeanHeading: 'Plain words. Real delivery. Software people actually use.',
+      theySayHeading: 'What agencies usually promise',
+      workHeading: 'Websites, apps and stores we built and shipped.',
+      viewAll: 'View all projects',
+      viewProject: 'View project',
+      processHeading: 'No surprises. No upsell. Four steps.',
+      faqHeading: 'Still have something in mind?',
+      footerReply: 'We reply to every enquiry within 24 hours.',
+      footerCta: 'Tell us what you need',
+      footerCtaSub: 'A straight quote and a timeline within 24 hours. No pitch.',
+      whatsapp: 'WhatsApp',
+      withoutUs: 'Without us',
+      chatName: 'Jayed Studio',
+      chatStatus: 'usually replies within an hour',
+      clientAsks: [
+        'Hi! I need **an app like Uber**, but for car washes.',
+        'Should we also add **AI, a chatbot and loyalty points?**',
+        '**When** will I actually see something?',
+        'And if something **breaks after launch?**',
+      ] as string[],
+      withUs: 'With Jayed',
+    },
     process: {
-      label: 'How We Work',
+      label: 'How we work',
       heading: 'No surprises. No upsell.',
       steps: [
         {
           title: 'We listen.',
-          body: 'We ask the right questions - not to impress you, but to understand exactly what you need and nothing more.',
+          body: 'We ask the **right questions** - not to impress you, but to understand **exactly what you need** and nothing more.',
         },
         {
           title: 'We scope it honestly.',
-          body: "We'll tell you what's worth building and what isn't. If you don't need it, we won't sell it to you.",
+          body: "We'll tell you **what's worth building** and what isn't. If you don't need it, **we won't sell it to you.**",
         },
         {
           title: 'We build it.',
-          body: 'No surprises. We deliver what we agreed, the way we agreed it, when we agreed it.',
+          body: '**No surprises.** We deliver **what we agreed**, the way we agreed it, **when we agreed it.**',
         },
         {
           title: 'We ship.',
-          body: "On time. On budget. And we're still here after launch if something needs fixing.",
+          body: "**On time. On budget.** And we're **still here after launch** if something needs fixing.",
         },
       ] as { title: string; body: string }[],
       footer:

@@ -37,7 +37,7 @@ export function TechStripe() {
         {techs.map((tech, i) => (
           <span
             key={i}
-            className="mx-8 text-[13px] font-semibold uppercase tracking-[0.15em] text-[var(--c-muted)] whitespace-nowrap select-none transition-colors duration-200 hover:text-[#F55E00]"
+            className="mx-8 text-[13px] font-medium text-[var(--c-muted)] whitespace-nowrap select-none transition-colors duration-200 hover:text-[#F55E00]"
           >
             {tech}
           </span>

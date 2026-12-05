@@ -1,102 +1,8 @@
-import { useCallback, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useI18n } from '../../lib/i18n'
 
-function BigLogoText() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null)
-
-  const onMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = ref.current?.getBoundingClientRect()
-    if (!rect) return
-    setMouse({ x: e.clientX - rect.left, y: e.clientY - rect.top })
-  }, [])
-
-  const onLeave = useCallback(() => setMouse(null), [])
-
-  const cx = mouse?.x ?? -9999
-  const cy = mouse?.y ?? -9999
-  const maskStyle = {
-    WebkitMaskImage: `radial-gradient(ellipse 280px 180px at ${cx}px ${cy}px, black 0%, transparent 100%)`,
-    maskImage: `radial-gradient(ellipse 280px 180px at ${cx}px ${cy}px, black 0%, transparent 100%)`,
-  }
-
-  const logoFontStyle = {
-    fontSize: 'clamp(2.25rem, calc((100vw - 2rem) / 7.2), 11.5rem)',
-    letterSpacing: '-0.04em',
-  } as const
-
-  return (
-    <div
-      className="flex w-full min-w-0 max-w-full justify-center overflow-x-clip select-none"
-      style={{ lineHeight: 0.85 }}
-    >
-      <div
-        ref={ref}
-        onMouseMove={onMove}
-        onMouseLeave={onLeave}
-        className="relative max-w-full"
-        style={{ transform: 'translateY(20%)' }}
-      >
-        <span
-          className="block font-bold text-[var(--c-raised)] pointer-events-none whitespace-nowrap"
-          style={{ ...logoFontStyle }}
-          aria-hidden
-        >
-          Jayed Studio
-        </span>
-        <span
-          className="absolute inset-0 block font-bold text-[var(--c-body)] pointer-events-none whitespace-nowrap"
-          style={{
-            ...logoFontStyle,
-            ...maskStyle,
-          }}
-          aria-hidden
-        >
-          Jayed Studio
-        </span>
-      </div>
-    </div>
-  )
-}
-
-export function Footer() {
-  const { t } = useI18n()
-  return (
-    <footer className="w-full min-w-0 overflow-x-clip bg-[var(--c-footer-bg)] border-t border-[var(--c-surface)]">
-      {/* Big type: clipped to a short window so it reads “cut” by the line; hover spotlight works inside */}
-      <div className="w-full min-w-0 overflow-x-clip pt-8 md:pt-12">
-        <div className="relative z-0 mx-6 overflow-hidden flex items-start justify-center min-h-0 h-[min(28vw,9.5rem)] md:h-[min(24vw,11rem)]">
-          <div dir="ltr" className="ltr-isolate w-full min-w-0 max-w-full px-2 flex justify-center">
-            <BigLogoText />
-          </div>
-        </div>
-        {/* Rule sits above the clip — text is cut below; line paints on top */}
-        <div className="relative z-10 -mt-px h-px bg-gradient-to-r from-transparent via-[var(--c-raised)] to-transparent mx-6" />
-      </div>
-
-      <div className="max-w-6xl mx-auto px-6 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-
-          {/* Brand column */}
-          <div className="md:col-span-1">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-base font-bold text-[var(--c-hi)]">Jayed Studio</span>
-              <span className="font-arabic text-base font-bold text-[#F55E00]">· چيد</span>
-            </div>
-            <p className="text-sm text-[var(--c-border)]">{t.footer.tagline1}</p>
-            <p className="text-sm text-[var(--c-border)]">{t.footer.tagline2}</p>
-
-            <a
-              href="mailto:info@jayed.studio"
-              className="no-underline inline-block mt-4 text-sm text-[#F55E00] hover:underline"
-            >
-              info@jayed.studio
-            </a>
-
-            {/* Social icons */}
-            <div className="flex items-center gap-2 mt-5">
-              {[
+const WA = `https://wa.me/${(import.meta.env.VITE_WHATSAPP_NUMBER || '+201286854355').replace(/[^0-9]/g, '')}`
+const SOCIALS = [
                 {
                   href: 'https://www.facebook.com/jayedstudioo',
                   label: 'Facebook',
@@ -124,65 +30,67 @@ export function Footer() {
                     </svg>
                   ),
                 },
-              ].map(({ href, label, icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="flex items-center justify-center w-8 h-8 rounded-full border border-[var(--c-raised)] text-[var(--c-muted)] hover:border-[#F55E00]/40 hover:text-[#F55E00] hover:bg-[var(--c-surface)] transition-all duration-200"
-                >
+              ]
+
+const heading = 'mb-5 text-[14px] font-semibold'
+const link = 'text-[14px] no-underline opacity-70 transition-opacity hover:opacity-100'
+
+export function Footer() {
+  const { t } = useI18n()
+  return (
+    <footer className="px-3 pb-3 md:px-4 md:pb-4">
+      <div className="footer-card relative overflow-hidden rounded-[32px] shadow-[0_30px_60px_-40px_rgba(71,24,7,0.35)]">
+        {/* soft concentric arcs in the corner */}
+        <svg className="pointer-events-none absolute -right-40 -top-40 h-[640px] w-[640px] opacity-60" viewBox="0 0 640 640" fill="none" aria-hidden="true">
+          {[120, 190, 260, 330].map((r) => (
+            <circle key={r} cx="420" cy="320" r={r} stroke="#F55E00" strokeOpacity="0.12" strokeWidth="44" />
+          ))}
+        </svg>
+
+        <div className="relative mx-auto max-w-6xl px-6 pt-16 md:px-10">
+          <div className="grid gap-12 md:grid-cols-[1.4fr_0.8fr_1.4fr_1.2fr]">
+            <div>
+              <img src="/images/jayed-logo.png" alt="Jayed Studio" className="mb-5 h-8 w-auto" />
+              <p className="max-w-xs text-[14px] leading-relaxed opacity-70">{t.footer.tagline1} {t.footer.tagline2}</p>
+            </div>
+            <div>
+              <p className={heading}>{t.footer.studioLabel}</p>
+              <ul className="m-0 list-none space-y-3 p-0">
+                {t.footer.navLinks.map(({ label, to }) => (
+                  <li key={to}><Link to={to} className={link}>{label}</Link></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className={heading}>{t.footer.marketsLabel}</p>
+              <ul className="m-0 list-none space-y-3 p-0">
+                {t.footer.cities.map(({ label, to }) => (
+                  <li key={to}><Link to={to} className={link}>{label}</Link></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className={heading}>{t.studio.footerCta}</p>
+              <div className="flex items-center gap-2 rounded-full border border-[#F55E00]/25 bg-[var(--c-paper)]/60 p-1.5 ps-5">
+                <span className="flex-1 truncate text-[13px] opacity-60">info@jayed.studio</span>
+                <Link to="/quote" className="rounded-full bg-[#F55E00] px-4 py-2 text-[13px] font-medium text-white no-underline transition-colors hover:bg-[#C2410C]">{t.studio.heroCta}</Link>
+              </div>
+              <a href={WA} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-[13px] text-[#C2410C] no-underline hover:underline">{t.studio.whatsapp} →</a>
+            </div>
+          </div>
+
+          <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-[#F55E00]/15 py-7 text-[13px] md:flex-row">
+            <a href="mailto:info@jayed.studio" className="no-underline opacity-70 hover:opacity-100">info@jayed.studio</a>
+            <p className="m-0 opacity-60">{t.footer.copyright}</p>
+            <div className="flex gap-2">
+              {SOCIALS.map(({ href, label, icon }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#F55E00]/25 opacity-70 transition-all hover:border-[#F55E00] hover:text-[#F55E00] hover:opacity-100">
                   {icon}
                 </a>
               ))}
             </div>
           </div>
-
-          {/* Navigation */}
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-widest mb-5 text-[var(--c-border)]">
-              {t.footer.studioLabel}
-            </p>
-            <ul className="space-y-3 list-none m-0 p-0">
-              {t.footer.navLinks.map(({ label, to }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    className="text-sm no-underline text-[var(--c-muted)] hover:text-[var(--c-body)] transition-colors duration-150"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Markets */}
-          <div className="md:col-span-2">
-            <p className="text-[10px] font-semibold uppercase tracking-widest mb-5 text-[var(--c-border)]">
-              {t.footer.marketsLabel}
-            </p>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 list-none m-0 p-0">
-              {t.footer.cities.map(({ label, to }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    className="text-sm no-underline text-[var(--c-muted)] hover:text-[var(--c-body)] transition-colors duration-150"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-        </div>
-
-        {/* Bottom bar */}
-        <div className="mt-12 pt-6 border-t border-[var(--c-surface)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <p className="text-xs text-[var(--c-border)]">{t.footer.copyright}</p>
-          <p className="text-xs text-[var(--c-border)]">{t.footer.taglineBottom}</p>
         </div>
       </div>
     </footer>

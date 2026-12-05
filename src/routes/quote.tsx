@@ -1,6 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Zap, MessagesSquare, Target, Handshake } from 'lucide-react'
 import { QuoteForm } from '../components/forms/QuoteForm'
+import { OrangeCard } from '../components/ui/OrangeCard'
 import { useI18n } from '../lib/i18n'
+
+const TRUST_ICONS = [Zap, MessagesSquare, Target, Handshake]
 
 export const Route = createFileRoute('/quote')({
   head: () => ({
@@ -25,42 +29,43 @@ function QuotePage() {
   return (
     <div className="min-h-screen bg-[var(--c-bg)] flex flex-col lg:flex-row">
 
-      {/* ── Left panel ── */}
-      <div className="lg:w-[38%] lg:min-h-screen lg:sticky lg:top-0 lg:h-screen flex flex-col justify-between px-8 md:px-12 pt-28 pb-12 border-b lg:border-b-0 lg:border-r border-[var(--c-surface)]">
+      {/* ── Left panel: the homepage orange card ── */}
+      <div className="p-3 lg:sticky lg:top-0 lg:h-screen lg:w-[40%] md:p-4">
+        <OrangeCard className="h-full min-h-[560px]">
+          <div className="flex h-full flex-col justify-between px-8 pb-10 pt-32 md:px-12">
+            <div>
+              <p className="mb-5 font-mono text-[12px] uppercase tracking-[0.08em] text-white/80">{t.quotePage.label}</p>
+              <h1 className="mb-5 font-semibold text-white [text-shadow:0_2px_24px_rgba(120,20,0,0.35)]" style={{ fontSize: 'clamp(2.5rem, 4vw, 3.75rem)', lineHeight: 1 }}>
+                {t.quotePage.heading1}
+                <br />
+                <span className="text-[#FFE2A8]">{t.quotePage.heading2}</span>
+              </h1>
+              <p className="max-w-sm text-[17px] leading-relaxed text-white/90">{t.quotePage.sub}</p>
 
-        {/* Top */}
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#F55E00] mb-4">{t.quotePage.label}</p>
-          <h1 className="font-bold text-[var(--c-hi)] tracking-tight leading-tight mb-4" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>
-            {t.quotePage.heading1}
-            <br />
-            {t.quotePage.heading2}
-          </h1>
-          <p className="text-[var(--c-muted)] text-base leading-relaxed max-w-sm">
-            {t.quotePage.sub}
-          </p>
-
-          {/* Trust items */}
-          <div className="mt-10 space-y-4">
-            {t.quotePage.trustItems.map(({ icon, label, sub }) => (
-              <div key={label} className="flex items-start gap-3">
-                <span className="text-lg mt-0.5 shrink-0">{icon}</span>
-                <div>
-                  <p className="text-sm font-semibold text-[var(--c-body)]">{label}</p>
-                  <p className="text-xs text-[var(--c-border)] mt-0.5">{sub}</p>
-                </div>
+              <div className="mt-10 space-y-5">
+                {t.quotePage.trustItems.map(({ label, sub }, i) => {
+                  const Icon = TRUST_ICONS[i % TRUST_ICONS.length]!
+                  return (
+                    <div key={label} className="flex items-start gap-3.5">
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
+                        <Icon size={16} strokeWidth={1.75} className="text-white" />
+                      </span>
+                      <div>
+                        <p className="m-0 text-[15px] font-medium text-white">{label}</p>
+                        <p className="m-0 mt-0.5 text-[13px] text-white/75">{sub}</p>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
 
-        {/* Bottom */}
-        <div className="mt-12 pt-8 border-t border-[var(--c-surface)]">
-          <p className="text-xs text-[var(--c-border)]">{t.quotePage.preferEmail}</p>
-          <a href="mailto:info@jayed.studio" className="text-sm font-semibold text-[#F55E00] no-underline hover:underline">
-            info@jayed.studio
-          </a>
-        </div>
+            <div className="mt-12 border-t border-white/20 pt-6">
+              <p className="m-0 text-[13px] text-white/75">{t.quotePage.preferEmail}</p>
+              <a href="mailto:info@jayed.studio" className="text-[15px] font-medium text-white no-underline hover:underline">info@jayed.studio</a>
+            </div>
+          </div>
+        </OrangeCard>
       </div>
 
       {/* ── Right panel — form ── */}

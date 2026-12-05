@@ -1,22 +1,29 @@
+import { PageHero } from '../components/ui/OrangeCard'
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { FadeIn } from '../components/ui/FadeIn'
 import { useI18n, type T } from '../lib/i18n'
 
 const WORK_SLUGS = [
+  'emara-designs',
+  'samama',
   'quran-tutors',
   'skmd-dubai-sports-world',
   'datajolt',
   'electric-kiwi',
+  'al-khareeta',
   'surra',
 ] as const
 
 const WORK_IMAGES: (string | null)[] = [
+  '/images/emara.jpg',
+  '/images/samama.jpg',
   '/images/quran1.jpg',
   '/images/SKMD1.jpg',
   '/images/datajolt1.jpg',
   '/images/electricKiwi.jpg',
-  '/images/surra.png',
+  '/images/alkhareeta.jpg',
+  '/images/surra.jpg',
 ]
 
 type WorkRow = T['work']['showcase'][number] & {
@@ -43,95 +50,56 @@ export function WorkPage() {
   const projects = useMemo(() => buildWorkRows(t), [t])
 
   return (
-    <main className="min-h-screen bg-[var(--c-bg)] pt-28 pb-24">
-      <div className="max-w-6xl mx-auto px-6">
-        <FadeIn>
-          <header className="max-w-2xl mb-16">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#F55E00]">
-              {t.workPage.label}
-            </p>
-            <h1
-              className="font-bold tracking-tight text-[var(--c-hi)]"
-              style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
-            >
-              {t.workPage.heading}
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-[var(--c-muted)]">{t.workPage.sub}</p>
-          </header>
-        </FadeIn>
+    <main className="min-h-screen bg-[var(--c-bg)] pb-24">
+      <PageHero label={t.workPage.label} title={t.workPage.heading} sub={t.workPage.sub} />
+      <div className="max-w-6xl mx-auto px-6 pt-20">
 
         <FadeIn>
-          <div className="space-y-8">
+          <div className="grid gap-6 md:grid-cols-2">
             {projects.map((project, i) => (
-              <Link key={project.slug} to="/projects/$slug" params={{ slug: project.slug }} className="no-underline block">
-                <article className="group relative overflow-hidden rounded-3xl border border-[var(--c-gborder-md)] bg-[var(--c-glass-xs)] backdrop-blur-2xl transition-all duration-300 hover:border-[#F55E00]/30 hover:bg-[var(--c-glass-lo)] hover:shadow-[0_24px_64px_rgba(0,0,0,0.5)]">
-                  <div className="flex flex-col md:flex-row">
-                    <div className="relative md:w-2/5 aspect-[4/3] md:aspect-auto overflow-hidden shrink-0">
-                      {project.image ? (
-                        <>
-                          <img
-                            src={project.image}
-                            alt={project.title}
-                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                            loading="lazy"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[var(--c-bg)]/60 md:block hidden" />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[var(--c-bg)]/60 to-transparent md:hidden" />
-                        </>
-                      ) : (
-                        <div className="absolute inset-0 bg-[var(--c-bg)] flex items-center justify-center">
-                          <span className="text-[5rem] leading-none select-none opacity-20 font-serif text-[#F55E00]">"</span>
-                        </div>
-                      )}
-
-                      <div className="absolute top-4 start-4 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm border border-white/15 flex items-center justify-center text-[11px] font-mono font-semibold text-white/85">
-                        {String(i + 1).padStart(2, '0')}
-                      </div>
-                    </div>
-
-                    <div
-                      className="flex flex-col justify-between p-8 md:p-10 flex-1"
-                      dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                      lang={lang === 'ar' ? 'ar' : 'en'}
-                    >
-                      <div className="flex flex-col flex-1 justify-between">
-                        <div>
-                          <div className="flex items-center gap-3 mb-5 flex-wrap">
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-widest uppercase bg-[#F55E00]/10 border border-[#F55E00]/20 text-[#F55E00]">
-                              {project.industry}
-                            </span>
-                            <span className="text-[11px] font-mono text-[var(--c-muted)]">{project.client}</span>
-                          </div>
-
-                          <h2
-                            className="font-semibold tracking-tight text-[var(--c-hi)] mb-3 transition-colors group-hover:text-white"
-                            style={{ fontSize: 'clamp(1.3rem, 2.5vw, 1.75rem)' }}
-                          >
-                            {project.title}
-                          </h2>
-
-                          <p className="text-[var(--c-body)] text-sm leading-relaxed mb-4">{project.desc}</p>
-
-                          <p className="text-[var(--c-muted)] text-sm leading-relaxed">{project.overview}</p>
-                        </div>
-
-                        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-                          <div className="flex flex-wrap gap-2">
-                            {project.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2.5 py-1 rounded-md bg-[var(--c-raised)] border border-[var(--c-border)] text-[var(--c-muted)] text-[10px] font-mono transition-colors group-hover:border-[#F55E00]/20 group-hover:text-[#FFB020]"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+              <Link key={project.slug} to="/projects/$slug" params={{ slug: project.slug }} className="group block no-underline">
+                <article
+                  className="flex h-full flex-col overflow-hidden rounded-[28px] border border-[var(--c-gborder-md)] bg-[var(--c-paper)] shadow-[0_30px_60px_-45px_rgba(71,24,7,0.45)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#F55E00]/40"
+                  dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                  lang={lang === 'ar' ? 'ar' : 'en'}
+                >
+                  {/* image on the brand peach, so cards read as one family */}
+                  <div className="relative m-2 overflow-hidden rounded-[22px] bg-[#FFE2CC]">
+                    {project.image ? (
+                      <img
+                        src={project.image.replace(/^\/images\/(\w+)\.(jpg|png)$/, '/images/work/$1.jpg')}
+                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = project.image! }}
+                        alt={project.title}
+                        className="block aspect-[16/10] w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <div className="flex aspect-[16/10] items-center justify-center font-arabic text-6xl text-[#F55E00]">چيد</div>
+                    )}
+                    <span className="absolute start-4 top-4 rounded-full bg-white/90 px-3 py-1 font-mono text-[11px] text-[#7A1F0A]">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
                   </div>
 
-                  <div className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#F55E00] to-[#E8003D] scale-x-0 origin-start transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100" />
+                  <div className="flex flex-1 flex-col p-6 pt-4 md:p-8 md:pt-5">
+                    <div className="mb-4 flex flex-wrap items-center gap-3">
+                      <span className="rounded-full bg-[#F55E00]/10 px-3 py-1 text-[12px] font-medium text-[#C2410C]">{project.industry}</span>
+                      <span className="font-mono text-[12px] text-[var(--c-muted)]">{project.client}</span>
+                    </div>
+                    <h2 className="mb-3 text-[var(--c-hi)] transition-colors group-hover:text-[#C2410C]" style={{ fontSize: 'clamp(1.6rem, 2.4vw, 2rem)', lineHeight: 1.1 }}>
+                      {project.title}
+                    </h2>
+                    <p className="mb-6 text-[15px] leading-relaxed text-[var(--c-body)]">{project.desc}</p>
+                    <div className="mt-auto flex items-end justify-between gap-4">
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.tags.map((tag) => (
+                          <span key={tag} className="rounded-full border border-[var(--c-gborder-md)] px-2.5 py-1 font-mono text-[11px] text-[var(--c-muted)]">{tag}</span>
+                        ))}
+                      </div>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F55E00] text-white transition-transform duration-300 group-hover:rotate-45 rtl:-scale-x-100">↗</span>
+                    </div>
+                  </div>
                 </article>
               </Link>
             ))}
@@ -142,7 +110,7 @@ export function WorkPage() {
           <div className="mt-16 flex flex-col sm:flex-row items-start sm:items-center gap-6">
             <Link
               to="/quote"
-              className="no-underline inline-flex items-center px-6 py-3 rounded-full bg-gradient-to-br from-[#F55E00] to-[#E8003D] text-white text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(245,94,0,0.4)]"
+              className="no-underline inline-flex items-center px-6 py-3 rounded-full bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-semibold transition-colors duration-200"
             >
               {t.workPage.startProject}
             </Link>

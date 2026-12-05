@@ -10,7 +10,7 @@ export function WhatsAppButton() {
     return () => window.removeEventListener('scroll', handler)
   }, [])
 
-  const waNumber = import.meta.env.VITE_WHATSAPP_NUMBER || '+201000000000'
+  const waNumber = import.meta.env.VITE_WHATSAPP_NUMBER || '+201286854355'
   const waUrl = `https://wa.me/${waNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent("Hi, I'd like to get a quotation from Jayed Studio.")}`
 
   return (
@@ -24,7 +24,7 @@ export function WhatsAppButton() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           transition={{ duration: 0.3 }}
-          className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full shadow-lg no-underline animate-pulse-whatsapp"
+          className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full shadow-md no-underline transition-colors hover:brightness-95"
           style={{ backgroundColor: '#25D366' }}
           aria-label="Chat on WhatsApp"
         >

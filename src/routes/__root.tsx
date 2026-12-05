@@ -1,7 +1,9 @@
 import { HeadContent, Link, Scripts, createRootRoute } from '@tanstack/react-router'
+import { MotionConfig } from 'framer-motion'
 import { Nav } from '../components/layout/Nav'
 import { Footer } from '../components/layout/Footer'
 import { WhatsAppButton } from '../components/layout/WhatsAppButton'
+import { CookieToast } from '../components/layout/CookieToast'
 import { OrganizationSchema } from '../components/seo/OrganizationSchema'
 import { DocumentMetaSync } from '../components/seo/DocumentMetaSync'
 import { I18nProvider, useI18n } from '../lib/i18n'
@@ -77,7 +79,7 @@ export const Route = createRootRoute({
       },
       {
         rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&family=JetBrains+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap',
+        href: 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap',
       },
       { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
       { rel: 'icon', href: '/favicon.ico' },
@@ -88,7 +90,7 @@ export const Route = createRootRoute({
       ...((GTM_ID || GA_ID)
         ? [
             {
-              dangerouslySetInnerHTML: { __html: `(function(){var gtmId=${GTM_ID ? `'${GTM_ID}'` : '""'};var gaId=${GA_ID ? `'${GA_ID}'` : '""'};var load=function(){try{if(gtmId){window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var gtm=document.createElement('script');gtm.async=true;gtm.src='https://www.googletagmanager.com/gtm.js?id='+gtmId;document.head.appendChild(gtm);}if(gaId){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',gaId);var ga=document.createElement('script');ga.async=true;ga.src='https://www.googletagmanager.com/gtag/js?id='+gaId;document.head.appendChild(ga);}}catch(e){}};if('requestIdleCallback'in window){requestIdleCallback(load,{timeout:2000});}else{setTimeout(load,2000);}})();` },
+              dangerouslySetInnerHTML: { __html: `(function(){var gtmId=${GTM_ID ? `'${GTM_ID}'` : '""'};var gaId=${GA_ID ? `'${GA_ID}'` : '""'};var load=function(){try{if(gtmId){window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var gtm=document.createElement('script');gtm.async=true;gtm.src='https://www.googletagmanager.com/gtm.js?id='+gtmId;document.head.appendChild(gtm);}if(gaId){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',gaId);var ga=document.createElement('script');ga.async=true;ga.src='https://www.googletagmanager.com/gtag/js?id='+gaId;document.head.appendChild(ga);}}catch(e){}};window.__loadAnalytics=load;var ok;try{ok=localStorage.getItem('cookies')==='accept'}catch(e){}if(!ok)return;if('requestIdleCallback'in window){requestIdleCallback(load,{timeout:2000});}else{setTimeout(load,2000);}})();` },
             },
           ]
         : []),
@@ -105,8 +107,7 @@ function NotFoundScreen() {
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-[var(--c-bg)] pt-28 pb-16">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-[var(--c-gborder-md)] bg-[var(--c-glass-xs)] backdrop-blur-2xl">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_480px_at_15%_20%,rgba(245,94,0,0.18),transparent_55%),radial-gradient(900px_520px_at_85%_25%,rgba(232,0,61,0.14),transparent_55%)]" />
+        <div className="relative overflow-hidden rounded-3xl border border-[var(--c-gborder-md)] bg-[var(--c-glass-xs)] ">
 
           <div className="relative p-7 sm:p-10">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -115,7 +116,7 @@ function NotFoundScreen() {
                   src="/images/jayed-logo.webp"
                   alt=""
                   aria-hidden
-                  className="h-5 w-auto drop-shadow-[0_12px_18px_rgba(245,94,0,0.20)]"
+                  className="h-5 w-auto "
                   decoding="async"
                 />
                 <span className="font-semibold tracking-tight">Jayed Studio</span>
@@ -126,10 +127,10 @@ function NotFoundScreen() {
             </div>
 
             <div className="mt-7">
-              <div className="font-mono font-extrabold tracking-[-0.06em] leading-none text-transparent bg-clip-text bg-gradient-to-r from-[#F55E00] via-[#E8003D] to-[#FFB020] text-[clamp(44px,8vw,84px)]">
+              <div className="font-mono font-semibold leading-none text-[#F55E00] text-[clamp(44px,8vw,84px)]">
                 404
               </div>
-              <h1 className="mt-3 text-[var(--c-hi)] font-bold tracking-tight text-[clamp(20px,2.3vw,28px)]">
+              <h1 className="mt-3 text-[var(--c-hi)] font-semibold tracking-tight text-[clamp(20px,2.3vw,28px)]">
                 {isAr ? 'هذه الصفحة غير موجودة.' : 'This page doesn’t exist.'}
               </h1>
 
@@ -137,29 +138,29 @@ function NotFoundScreen() {
                 <Link
                   to="/"
                   className="no-underline inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white
-                    bg-gradient-to-br from-[#F55E00] to-[#E8003D] border border-[#F55E00]/35
-                    shadow-[0_14px_44px_rgba(245,94,0,0.20)] transition-transform duration-200 hover:-translate-y-0.5"
+                    bg-[#C2410C] hover:bg-[#9A3412] border border-[#F55E00]/35
+                    transition-transform duration-200"
                 >
                   {isAr ? 'العودة للرئيسية' : 'Go home'}
                 </Link>
                 <Link
                   to="/projects"
                   className="no-underline inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white/90
-                    bg-[var(--c-raised)]/60 border border-white/10 backdrop-blur-sm transition-transform duration-200 hover:-translate-y-0.5"
+                    bg-[var(--c-raised)]/60 border border-white/10 backdrop-blur-sm transition-transform duration-200"
                 >
                   {isAr ? 'عرض المشاريع' : 'View projects'}
                 </Link>
                 <Link
                   to="/blogs"
                   className="no-underline inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white/90
-                    bg-[var(--c-raised)]/60 border border-white/10 backdrop-blur-sm transition-transform duration-200 hover:-translate-y-0.5"
+                    bg-[var(--c-raised)]/60 border border-white/10 backdrop-blur-sm transition-transform duration-200"
                 >
                   {isAr ? 'قراءة المدونة' : 'Read blogs'}
                 </Link>
                 <Link
                   to="/quote"
                   className="no-underline inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white/90
-                    bg-[var(--c-raised)]/60 border border-white/10 backdrop-blur-sm transition-transform duration-200 hover:-translate-y-0.5"
+                    bg-[var(--c-raised)]/60 border border-white/10 backdrop-blur-sm transition-transform duration-200"
                 >
                   {isAr ? 'احصل على عرض سعر' : 'Get a quote'}
                 </Link>
@@ -190,25 +191,19 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: ANTI_FLASH_SCRIPT }} />
       </head>
       <body className="antialiased">
-        {/* GTM noscript fallback */}
-        {GTM_ID && (
-          <noscript>
-            <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-              height="0"
-              width="0"
-              style={{ display: 'none', visibility: 'hidden' }}
-            />
-          </noscript>
-        )}
-        <I18nProvider>
-          <DocumentMetaSync />
-          <OrganizationSchema />
-          <Nav />
-          <div>{children}</div>
-          <div className="snap-start"><Footer /></div>
-          <WhatsAppButton />
-        </I18nProvider>
+        {/* ponytail: no GTM <noscript> iframe; without JS nobody can accept cookies, so nothing tracks */}
+        {/* reducedMotion="user": framer skips transform animations for people who ask for less motion */}
+        <MotionConfig reducedMotion="user">
+          <I18nProvider>
+            <DocumentMetaSync />
+            <OrganizationSchema />
+            <Nav />
+            <div>{children}</div>
+            <Footer />
+            <WhatsAppButton />
+            <CookieToast />
+          </I18nProvider>
+        </MotionConfig>
         <Scripts />
       </body>
     </html>

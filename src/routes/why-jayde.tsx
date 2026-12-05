@@ -42,11 +42,10 @@ function WhyJayedPage() {
 
       {/* Hero */}
       <section className="section-gap bg-[var(--c-bg)] relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[500px] h-[400px] bg-[#F55E00]/6 rounded-full blur-[100px] pointer-events-none" />
         <div className="relative z-10 max-w-4xl mx-auto px-6">
           <FadeIn>
             <h1
-              className="font-bold mb-4 text-[var(--c-hi)] tracking-[-0.03em]"
+              className="font-semibold mb-4 text-[var(--c-hi)] tracking-[-0.03em]"
               style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)', lineHeight: 1.1 }}
             >
               {t.whyJayed.heroTitle}
@@ -73,7 +72,7 @@ function WhyJayedPage() {
         <div className="max-w-4xl mx-auto px-6">
           <FadeIn className="mb-10">
             <h2
-              className="font-semibold text-[var(--c-hi)] tracking-[-0.02em]"
+              className="font-medium text-[var(--c-hi)] tracking-[-0.02em]"
               style={{ fontSize: 'clamp(1.5rem, 3vw, 2.25rem)' }}
             >
               {t.whyJayed.tableHeading}
@@ -82,13 +81,13 @@ function WhyJayedPage() {
           <FadeIn delay={0.1}>
             <div className="rounded-2xl overflow-hidden border border-[var(--c-border)]">
               <div className="grid grid-cols-3">
-                <div className="px-5 py-3 text-xs font-semibold uppercase tracking-wider bg-[var(--c-bg)] text-[var(--c-muted)]">
+                <div className="px-5 py-3 text-xs font-semibold bg-[var(--c-bg)] text-[var(--c-muted)]">
                   {t.whyJayed.colDimension}
                 </div>
-                <div className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-center bg-[#E8003D]/10 text-[#E8003D]">
+                <div className="px-5 py-3 text-xs font-semibold text-center bg-[#E8003D]/10 text-[#E8003D]">
                   {t.whyJayed.colThem}
                 </div>
-                <div className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-center bg-[#22c55e]/10 text-[#22c55e]">
+                <div className="px-5 py-3 text-xs font-semibold text-center bg-[#22c55e]/10 text-[#22c55e]">
                   {t.whyJayed.colUs}
                 </div>
               </div>
@@ -115,7 +114,7 @@ function WhyJayedPage() {
         <div className="max-w-3xl mx-auto px-6">
           <FadeIn>
             <div className="rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] p-8">
-              <h2 className="text-xl font-bold mb-4 text-[var(--c-hi)]">
+              <h2 className="text-xl font-semibold mb-4 text-[var(--c-hi)]">
                 {t.whyJayed.honestTitle}
               </h2>
               <p className="text-base leading-relaxed mb-4 text-[var(--c-body)]">
@@ -142,7 +141,7 @@ function WhyJayedPage() {
             {t.whyJayed.bottomCta}
           </p>
           <Link to="/quote" className="no-underline">
-            <span className="inline-flex items-center px-7 py-3.5 rounded-full font-semibold text-white bg-gradient-to-br from-[#F55E00] to-[#E8003D] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(245,94,0,0.40)]">
+            <span className="inline-flex items-center px-7 py-3.5 rounded-full font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] transition-colors duration-150">
               {t.whyJayed.ctaButton}
             </span>
           </Link>

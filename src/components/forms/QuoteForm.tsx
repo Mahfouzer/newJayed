@@ -48,7 +48,7 @@ type State = {
 
 type Action =
   | { type: 'SET'; field: keyof Omit<State, 'step'>; value: string }
-  | { type: 'NEXT' }
+  | { type: 'NEXT'; from?: number }
   | { type: 'BACK' }
 
 const initial: State = {
@@ -66,7 +66,8 @@ const initial: State = {
 
 function reducer(state: State, action: Action): State {
   if (action.type === 'SET') return { ...state, [action.field]: action.value }
-  if (action.type === 'NEXT') return { ...state, step: state.step + 1 }
+  // from = the step the click happened on, so a double click or a late timer never skips a question
+  if (action.type === 'NEXT') return action.from !== undefined && action.from !== state.step ? state : { ...state, step: state.step + 1 }
   if (action.type === 'BACK') return { ...state, step: Math.max(0, state.step - 1) }
   return state
 }
@@ -90,34 +91,29 @@ function Chip({
       type="button"
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
       onClick={onClick}
-      className={`relative w-full text-start px-5 py-4 rounded-xl border transition-all duration-150 ${
+      aria-pressed={selected}
+      className={`group relative w-full rounded-2xl border px-5 py-4 text-start transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F55E00]/40 ${
         selected
-          ? 'border-[#F55E00] bg-gradient-to-br from-[#F55E00]/15 to-[#E8003D]/8 text-[var(--c-hi)]'
-          : 'border-[var(--c-raised)] bg-[var(--c-bg)] text-[var(--c-body)] hover:border-[var(--c-border)] hover:text-[var(--c-hi)]'
+          ? 'border-[#F55E00] bg-[var(--c-paper-sel)] shadow-[0_8px_24px_-12px_rgba(245,94,0,0.45)]'
+          : 'border-[var(--c-gborder-md)] bg-[var(--c-paper)]/70 hover:-translate-y-0.5 hover:border-[#F55E00]/50 hover:bg-[var(--c-paper)]'
       }`}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-4">
         <div>
-          <span className="text-sm font-semibold">{label}</span>
-          {sub && <p className="text-xs mt-0.5 text-[var(--c-muted)]">{sub}</p>}
+          <span className="text-[15px] font-medium text-[var(--c-hi)]">{label}</span>
+          {sub && <p className="mt-0.5 text-[13px] text-[var(--c-muted)]">{sub}</p>}
         </div>
-        <div
-          className={`w-4 h-4 rounded-full border shrink-0 flex items-center justify-center transition-all ${
-            selected ? 'border-[#F55E00] bg-[#F55E00]' : 'border-[var(--c-border)]'
+        <span
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
+            selected ? 'scale-100 border-[#F55E00] bg-[#F55E00]' : 'border-[var(--c-gborder-hi)] group-hover:border-[#F55E00]/60'
           }`}
         >
           {selected && (
-            <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-              <path
-                d="M1.5 4l2 2 3-3"
-                stroke="#fff"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            <svg width="11" height="11" viewBox="0 0 8 8" fill="none">
+              <path d="M1.5 4l2 2 3-3" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           )}
-        </div>
+        </span>
       </div>
     </button>
   )
@@ -136,9 +132,9 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-xs font-semibold uppercase tracking-widest mb-2 text-[var(--c-muted)]">
+      <label className="mb-2 block text-[13px] font-medium text-[var(--c-body)]">
         {label}
-        {required && <span className="text-[#F55E00] ml-1">*</span>}
+        {required && <span className="ms-1 text-[#F55E00]">*</span>}
       </label>
       {children}
     </div>
@@ -146,7 +142,7 @@ function Field({
 }
 
 const inputCls =
-  'w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all duration-150 bg-[var(--c-bg)] border-[var(--c-raised)] text-[var(--c-hi)] placeholder:text-[var(--c-border)] focus:border-[#F55E00] focus:bg-[var(--c-bg)]'
+  'w-full rounded-xl border border-[var(--c-gborder-md)] bg-[var(--c-paper)]/80 px-4 py-3.5 text-[15px] text-[var(--c-hi)] outline-none transition-all duration-150 placeholder:text-[var(--c-muted)]/60 hover:border-[var(--c-gborder-hi)] focus:border-[#F55E00] focus:bg-[var(--c-paper)] focus:ring-4 focus:ring-[#F55E00]/15'
 
 const slideVariants = {
   enter: (dir: number) => ({ x: dir > 0 ? 48 : -48, opacity: 0 }),
@@ -168,6 +164,13 @@ export function QuoteForm() {
 
   const set = (field: keyof Omit<State, 'step'>, value: string) =>
     dispatch({ type: 'SET', field, value })
+
+  // picking an answer moves on by itself, after a beat so the tick is seen
+  const choose = (field: keyof Omit<State, 'step'>, value: string) => {
+    set(field, value)
+    const from = state.step
+    setTimeout(() => { setDirection(1); dispatch({ type: 'NEXT', from }) }, 280)
+  }
 
   const next = () => {
     setDirection(1)
@@ -226,7 +229,7 @@ export function QuoteForm() {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 200, delay: 0.1 }}
-          className="w-16 h-16 rounded-full mx-auto mb-6 flex items-center justify-center bg-gradient-to-br from-[#F55E00]/20 to-[#E8003D]/10 border border-[#F55E00]/30"
+          className="w-16 h-16 rounded-full mx-auto mb-6 flex items-center justify-center bg-[#F55E00]/20 border border-[#F55E00]/30"
         >
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
             <motion.path
@@ -241,7 +244,7 @@ export function QuoteForm() {
             />
           </svg>
         </motion.div>
-        <h3 className="text-2xl font-bold text-[var(--c-hi)] mb-2">
+        <h3 className="text-2xl font-semibold text-[var(--c-hi)] mb-2">
           {qf.successTitle.replace('{firstName}', firstName)}
         </h3>
         <p className="text-[var(--c-muted)] text-sm max-w-sm mx-auto leading-relaxed">{qf.successSub}</p>
@@ -249,54 +252,21 @@ export function QuoteForm() {
     )
   }
 
+  // fixed height so switching steps never resizes the card
   return (
-    <div>
-      <div className="flex items-center justify-center sm:justify-start gap-2 mb-10">
-        {qf.steps.map((s, i) => (
-          <div key={s.label} className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5">
-              <div
-                className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center transition-all duration-200 ${
-                  i < state.step
-                    ? 'bg-[#F55E00] text-white'
-                    : i === state.step
-                      ? 'bg-[#F55E00]/20 border-2 border-[#F55E00] text-[#F55E00]'
-                      : 'bg-transparent border border-[var(--c-muted)] text-[var(--c-muted)]'
-                }`}
-              >
-                {i < state.step ? (
-                  <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                    <path
-                      d="M1.5 4l2 2 3-3"
-                      stroke="#fff"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                ) : (
-                  i + 1
-                )}
-              </div>
-              <span
-                className={`text-[11px] font-semibold hidden sm:block transition-colors duration-200 ${
-                  i === state.step
-                    ? 'text-[var(--c-hi)]'
-                    : i < state.step
-                      ? 'text-[#F55E00]'
-                      : 'text-[var(--c-muted)]'
-                }`}
-              >
-                {s.label}
-              </span>
-            </div>
-            {i < qf.steps.length - 1 && (
-              <div
-                className={`h-px w-5 transition-colors duration-300 ${i < state.step ? 'bg-[#F55E00]/60' : 'bg-[var(--c-border)]'}`}
-              />
-            )}
-          </div>
-        ))}
+    <div className="flex min-h-[744px] flex-col md:h-[744px]">
+      <div className="mb-8">
+        <div className="mb-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.06em]">
+          <span className="text-[#C2410C]">{qf.steps[state.step].label}</span>
+          <span className="text-[var(--c-muted)]">{state.step + 1} / {qf.steps.length}</span>
+        </div>
+        <div className="flex gap-1.5">
+          {qf.steps.map((s, i) => (
+            <span key={s.label} className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--c-gborder-md)]">
+              <span className={`block h-full rounded-full bg-[#F55E00] transition-[width] duration-500 ease-out ${i <= state.step ? 'w-full' : 'w-0'}`} />
+            </span>
+          ))}
+        </div>
       </div>
 
       <AnimatePresence mode="wait" custom={direction}>
@@ -309,7 +279,7 @@ export function QuoteForm() {
           exit="exit"
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         >
-          <p className="text-2xl font-bold text-[var(--c-hi)] tracking-tight mb-6">
+          <p className="mb-6 font-[family-name:var(--font-display)] text-[var(--c-hi)]" style={{ fontSize: 'clamp(1.75rem, 3vw, 2.25rem)', lineHeight: 1.1 }}>
             {qf.steps[state.step].question}
           </p>
 
@@ -321,7 +291,7 @@ export function QuoteForm() {
                   label={opt.label}
                   sub={opt.sub}
                   selected={state.projectType === PROJECT_TYPE_VALUES[i]}
-                  onClick={() => set('projectType', PROJECT_TYPE_VALUES[i])}
+                  onClick={() => choose('projectType', PROJECT_TYPE_VALUES[i])}
                 />
               ))}
             </div>
@@ -335,35 +305,35 @@ export function QuoteForm() {
                   label={opt.label}
                   sub={opt.sub}
                   selected={state.hasDesign === DESIGN_VALUES[i]}
-                  onClick={() => set('hasDesign', DESIGN_VALUES[i])}
+                  onClick={() => choose('hasDesign', DESIGN_VALUES[i])}
                 />
               ))}
             </div>
           )}
 
           {state.step === 2 && (
-            <div className="space-y-2.5">
+            <div className="grid gap-2.5 sm:grid-cols-2">
               {qf.budgets.map((opt, i) => (
                 <Chip
                   key={BUDGET_VALUES[i]}
                   label={opt.label}
                   sub={opt.sub}
                   selected={state.budget === BUDGET_VALUES[i]}
-                  onClick={() => set('budget', BUDGET_VALUES[i])}
+                  onClick={() => choose('budget', BUDGET_VALUES[i])}
                 />
               ))}
             </div>
           )}
 
           {state.step === 3 && (
-            <div className="space-y-2.5">
+            <div className="grid gap-2.5 sm:grid-cols-2">
               {qf.timelines.map((opt, i) => (
                 <Chip
                   key={TIMELINE_VALUES[i]}
                   label={opt.label}
                   sub={opt.sub}
                   selected={state.timeline === TIMELINE_VALUES[i]}
-                  onClick={() => set('timeline', TIMELINE_VALUES[i])}
+                  onClick={() => choose('timeline', TIMELINE_VALUES[i])}
                 />
               ))}
             </div>
@@ -428,49 +398,43 @@ export function QuoteForm() {
               <motion.button
                 type="submit"
                 disabled={submitting || !state.name || !state.email}
-                whileHover={submitting ? {} : { scale: 1.01, boxShadow: '0 8px 40px rgba(245,94,0,0.35)' }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full py-4 px-6 text-white font-bold rounded-xl bg-gradient-to-br from-[#F55E00] to-[#E8003D] disabled:opacity-40 disabled:cursor-not-allowed text-sm tracking-wide"
+                className="btn-sunset w-full rounded-full px-6 py-4 text-[15px] font-medium text-white transition-transform disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {submitting ? qf.buttons.submitting : qf.buttons.submit}
               </motion.button>
-              <p className="text-[11px] text-center text-[var(--c-border)]">{qf.footerNote}</p>
+              <p className="text-center text-[12px] text-[var(--c-muted)]">{qf.footerNote}</p>
             </form>
           )}
         </motion.div>
       </AnimatePresence>
 
       {state.step < 4 && (
-        <div className="mt-5 pt-5 border-t border-[var(--c-surface)] space-y-3 sm:space-y-0 sm:flex sm:items-center sm:justify-between">
-          <motion.button
-            type="button"
-            onClick={next}
-            disabled={!canNext}
-            whileHover={canNext ? { scale: 1.02, boxShadow: '0 8px 32px rgba(245,94,0,0.45)' } : {}}
-            whileTap={{ scale: 0.97 }}
-            className={`w-full sm:w-auto px-7 py-3.5 text-sm font-bold rounded-xl transition-all duration-200 ${
-              canNext
-                ? 'text-white bg-gradient-to-br from-[#F55E00] to-[#E8003D] cursor-pointer'
-                : 'text-[var(--c-muted)] bg-[var(--c-raised)] border border-[var(--c-border)] cursor-not-allowed'
-            }`}
-          >
-            {qf.buttons.continue}
-          </motion.button>
+        <div className="mt-auto flex items-center justify-between gap-4 border-t border-[var(--c-gborder-md)] pt-5">
           <button
             type="button"
             onClick={back}
             disabled={state.step === 0}
-            className="w-full sm:w-auto text-center text-sm font-medium text-[var(--c-muted)] hover:text-[var(--c-body)] transition-colors disabled:opacity-0"
+            className="text-[14px] font-medium text-[var(--c-muted)] transition-colors hover:text-[var(--c-hi)] disabled:invisible"
           >
             {qf.buttons.back}
           </button>
+          <motion.button
+            type="button"
+            onClick={next}
+            disabled={!canNext}
+            whileTap={{ scale: 0.97 }}
+            className="rounded-full bg-[#C2410C] px-7 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#9A3412] disabled:cursor-not-allowed disabled:bg-[var(--c-gborder-md)] disabled:text-[var(--c-muted)]"
+          >
+            {qf.buttons.continue}
+          </motion.button>
         </div>
       )}
       {state.step === 4 && (
         <button
           type="button"
           onClick={back}
-          className="mt-3 text-sm font-medium text-[var(--c-muted)] hover:text-[var(--c-body)] transition-colors"
+          className="mt-auto pt-4 text-start text-[14px] font-medium text-[var(--c-muted)] transition-colors hover:text-[var(--c-hi)]"
         >
           {qf.buttons.back}
         </button>

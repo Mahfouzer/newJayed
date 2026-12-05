@@ -1,67 +1,133 @@
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import { CheckCheck } from 'lucide-react'
 import { FadeIn } from '../ui/FadeIn'
+import { useReducedMotion } from '../../lib/useReducedMotion'
 import { useI18n } from '../../lib/i18n'
+
+// **text** in the copy becomes bold
+const bold = (s: string) =>
+  s.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i} className="font-semibold">{part}</strong> : part))
+
+// Reactions the client drops on each of Jayed's replies
+const REACTIONS = ['👍', '😂', '🙏', '❤️']
+
+// One beat of the conversation per entry; ms = wait before it happens
+type Beat = { kind: 'client' | 'typing' | 'reply' | 'react'; step: number; ms: number }
+const script = (n: number): Beat[] =>
+  Array.from({ length: n }).flatMap((_, step) => [
+    { kind: 'client' as const, step, ms: step ? 1100 : 400 },
+    { kind: 'typing' as const, step, ms: 700 },
+    { kind: 'reply' as const, step, ms: 1500 },
+    { kind: 'react' as const, step, ms: 800 },
+  ])
+
+// layout: older bubbles glide up when a new one lands instead of snapping
+const bubble = {
+  layout: 'position' as const,
+  initial: { opacity: 0, y: 14, scale: 0.92 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  exit: { opacity: 0, scale: 0.9 },
+  transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const },
+}
 
 export function Process() {
   const { t } = useI18n()
-  const steps = t.process.steps.map((s, i) => ({ ...s, num: i + 1 }))
+  const reduced = useReducedMotion()
+  const steps = t.process.steps
+  const beats = script(steps.length)
+
+  const sectionRef = useRef<HTMLElement>(null)
+  const [at, setAt] = useState(0) // beats shown so far; all of them once reduced motion is known
+
+  // scroll drives the conversation: each slice of the pinned section reveals the next beat
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] })
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    if (reduced) return
+    const next = Math.min(beats.length, Math.floor(v * (beats.length + 1)))
+    setAt((a) => (a === next ? a : next))
+  })
+  useEffect(() => { if (reduced) setAt(beats.length) }, [reduced, beats.length])
+
+  const played = beats.slice(0, at)
+  const has = (kind: Beat['kind'], step: number) => played.some((b) => b.kind === kind && b.step === step)
+  const typingNow = played.at(-1)?.kind === 'typing'
 
   return (
-    <section className="section-gap bg-[var(--c-bg)] relative overflow-hidden">
-      {/* Shared parallax background image */}
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage: 'url(/images/saudi.png)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundAttachment: 'fixed',
-        }}
-      />
-      <div className="absolute inset-0 bg-[var(--c-bg)]/88" style={{ backdropFilter: 'saturate(0.3) hue-rotate(300deg)' }} />
-      <div className="relative z-10 max-w-6xl mx-auto px-6">
-        <FadeIn className="mb-12">
-          <p className="text-xs font-semibold uppercase tracking-widest mb-3 text-[#F55E00]">
-            {t.process.label}
-          </p>
-          <h2 className="font-semibold text-[var(--c-hi)] tracking-[-0.02em]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.75rem)' }}>
-            {t.process.heading}
-          </h2>
-        </FadeIn>
-
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-stretch">
-          {steps.map(({ num, title, body }, i) => (
-            <FadeIn key={num} delay={i * 0.12} direction="left" className="h-full">
-              {/* Card Style D - number step */}
-              <div className="relative h-full p-6 rounded-2xl bg-[var(--c-glass-lo)] backdrop-blur-2xl border border-[var(--c-gborder-md)] overflow-hidden transition-all duration-300 hover:border-[var(--c-gborder-xl)] hover:bg-[var(--c-glass-hi)] group">
-                {/* Large background number */}
-                <div className="absolute -top-4 -right-2 text-[120px] font-bold leading-none text-[var(--c-border)]/60 select-none pointer-events-none transition-all duration-500 group-hover:text-[#F55E00]/10 group-hover:-top-6">
-                  {num}
-                </div>
-
-                {/* Left accent bar */}
-                <div className="absolute left-0 top-6 bottom-6 w-0.5 rounded-full bg-gradient-to-b from-[#F55E00]/60 to-[#E8003D]/20 scale-y-0 origin-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100" />
-
-                {/* Step label */}
-                <div className="text-[#F55E00]/60 text-[11px] font-mono mb-3 tracking-widest">
-                  {num.toString().padStart(2, '0')}
-                </div>
-
-                <h3 className="text-[var(--c-hi)] text-[17px] font-semibold mb-2 relative z-10">
-                  {title}
-                </h3>
-                <p className="text-[var(--c-body)] text-[14px] leading-relaxed relative z-10">
-                  {body}
-                </p>
-              </div>
-            </FadeIn>
-          ))}
+    <section ref={sectionRef} className="isolate relative bg-[var(--tw-sand)]" style={{ height: reduced ? undefined : `${100 + beats.length * 22}vh` }}>
+      <div className={`isolate ${reduced ? 'relative section-gap' : 'sticky top-0 flex min-h-screen items-center py-24'}`}>
+      <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        <div>
+          <FadeIn>
+            <p className="mb-3 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--c-muted)]">{t.process.label}</p>
+            <h2 className="mb-6 text-[var(--c-hi)]" style={{ fontSize: 'clamp(2.25rem, 5vw, 3.75rem)', lineHeight: 1.02 }}>
+              {t.process.heading}
+            </h2>
+            <ol className="space-y-2">
+              {steps.map((s, i) => (
+                <li
+                  key={s.title}
+                  className={`flex gap-3 text-[15px] transition-colors duration-300 ${has('reply', i) ? 'text-[var(--c-hi)]' : 'text-[var(--c-muted)]'}`}
+                >
+                  <span className="font-mono text-[12px] leading-6 text-[#C2410C]">{String(i + 1).padStart(2, '0')}</span>
+                  {s.title}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-8 max-w-sm text-sm text-[var(--c-muted)]">{t.process.footer}</p>
+          </FadeIn>
         </div>
 
-        <FadeIn delay={0.5}>
-          <p className="mt-12 text-sm text-[var(--c-muted)]">
-            {t.process.footer}
-          </p>
-        </FadeIn>
+        {/* The chat */}
+        <div className="overflow-hidden rounded-[32px] border border-[var(--c-gborder-md)] bg-[#FFDCC2] shadow-[0_40px_80px_-50px_rgba(71,24,7,0.5)]">
+          <div className="flex items-center gap-3 bg-[#1C1410] px-5 py-4 text-white">
+            <img src="/images/jayed-logo.webp" alt="" className="h-9 w-9 rounded-full bg-white object-contain p-1.5" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-medium leading-tight">{t.studio.chatName}</p>
+              <p className="text-[12px] text-white/60">{typingNow ? '…' : t.studio.chatStatus}</p>
+            </div>
+          </div>
+
+          <div className="flex h-[min(560px,62vh)] flex-col justify-end gap-3 overflow-hidden px-4 py-6 [mask-image:linear-gradient(to_bottom,transparent,black_12%)] md:px-6">
+            <AnimatePresence initial={false} mode="popLayout">
+              {steps.map((s, i) => [
+                has('client', i) && (
+                  <motion.div key={`c${i}`} {...bubble} className="ms-auto max-w-[80%] origin-bottom-right rounded-2xl rounded-se-sm bg-[#F55E00] px-4 py-2.5 text-[15px] text-white">
+                    {bold(t.studio.clientAsks[i]!)}
+                    <span className="ms-2 inline-flex translate-y-0.5 text-white/80"><CheckCheck size={14} /></span>
+                  </motion.div>
+                ),
+                typingNow && played.at(-1)!.step === i && (
+                  <motion.div key={`t${i}`} {...bubble} className="flex w-fit gap-1 rounded-2xl rounded-ss-sm bg-white px-4 py-3">
+                    {[0, 1, 2].map((d) => (
+                      <span key={d} className="h-2 w-2 animate-bounce rounded-[2px] bg-[#C2410C]" style={{ animationDelay: `${d * 120}ms` }} />
+                    ))}
+                  </motion.div>
+                ),
+                has('reply', i) && (
+                  <motion.div key={`r${i}`} {...bubble} className={`relative max-w-[85%] origin-bottom-left rounded-2xl rounded-ss-sm bg-white px-4 py-3 text-[#1C1410] ${has('react', i) ? 'mb-3' : ''}`}>
+                    <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#C2410C]">
+                      {String(i + 1).padStart(2, '0')} · <strong className="font-semibold">{s.title}</strong>
+                    </p>
+                    <p className="text-[15px] leading-snug">{bold(s.body)}</p>
+                    {has('react', i) && (
+                      <motion.span
+                        initial={{ scale: 0, rotate: -30 }}
+                        animate={{ scale: [0, 1.4, 1], rotate: 0 }}
+                        transition={{ duration: 0.45, ease: 'easeOut' }}
+                        className="absolute -bottom-4 end-3 flex h-8 items-center rounded-full border border-[#FFDCC2] bg-white px-2 text-[16px] shadow-[0_4px_10px_rgba(28,8,6,0.12)]"
+                        aria-label="reaction"
+                      >
+                        {REACTIONS[i % REACTIONS.length]}
+                      </motion.span>
+                    )}
+                  </motion.div>
+                ),
+              ])}
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
       </div>
     </section>
   )

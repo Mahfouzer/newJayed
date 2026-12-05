@@ -1,10 +1,12 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(html:not(.light), html:not(.light) *));
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-arabic: "Amiri", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Geist", sans-serif;
+  --font-display: "Newsreader", "IBM Plex Sans Arabic", ui-serif, Georgia, serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
 
   /* Sunset Palette */
   --color-brand:   #F55E00;
@@ -30,13 +32,8 @@
   --color-text:       #C4A090;
   --color-muted:      #7A5060;
 
-  /* Shadows */
-  --shadow-glow-orange: 0 8px 32px rgba(245,94,0,0.30);
-  --shadow-glow-crimson: 0 16px 48px rgba(232,0,61,0.20);
-
   /* Animation */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duration-fast: 150ms;
   --duration-base: 300ms;
   --duration-slow: 500ms;
@@ -45,25 +42,41 @@
 /* Theme custom properties */
 :root,
 html.dark {
-  --c-bg: #120A0E;
-  --c-footer-bg: #0D0608;
-  --c-surface: #1E101A;
-  --c-raised: #2E1825;
-  --c-border: #462035;
-  --c-hi: #FFE8D6;
-  --c-body: #C4A090;
-  --c-muted: #7A5060;
-  --c-glass-xs: rgba(255,255,255,0.03);
-  --c-glass-lo: rgba(255,255,255,0.04);
-  --c-glass-md: rgba(255,255,255,0.06);
-  --c-glass-hi: rgba(255,255,255,0.07);
-  --c-gborder-lo: rgba(255,255,255,0.06);
-  --c-gborder-md: rgba(255,255,255,0.08);
-  --c-gborder-hi: rgba(255,255,255,0.12);
-  --c-gborder-xl: rgba(255,255,255,0.14);
+  /* warm ink ramp: brown-black, never purple */
+  --c-bg: #14100E;
+  --c-footer-bg: #0F0C0A;
+  --c-surface: #1C1714;
+  --c-raised: #2A221D;
+  --c-border: #4A3C33;
+  --c-hi: #FBEFE6;
+  --c-body: #D2C0B3;
+  --c-muted: #9A887D;
+  --c-glass-xs: rgba(255,240,228,0.03);
+  --c-glass-lo: rgba(255,240,228,0.04);
+  --c-glass-md: rgba(255,240,228,0.06);
+  --c-glass-hi: rgba(255,240,228,0.08);
+  --c-gborder-lo: rgba(255,240,228,0.06);
+  --c-gborder-md: rgba(255,240,228,0.10);
+  --c-gborder-hi: rgba(255,240,228,0.16);
+  --c-gborder-xl: rgba(255,240,228,0.20);
+  /* paper = card surfaces that are white in light mode */
+  --c-paper: #211A16;
+  --c-paper-sel: #3A2114;
+  --c-ink: #FBEFE6;
+  /* studio surfaces */
+  --tw-sand: #14100E;
+  --tw-peach: #1D1612;
+  --tw-peach-deep: #261B14;
+  --tw-card: rgba(255,240,228,0.05);
+  --tw-ink: #F3E6DA;
+  --tw-grey: #A8978C;
+  --tw-pill: rgba(28,20,15,0.72);
 }
 
 html.light {
+  --c-paper: #FFFFFF;
+  --c-paper-sel: #FFF1E6;
+  --c-ink: #1C1410;
   --c-bg: #FDF7F4;
   --c-footer-bg: #F0E4DC;
   --c-surface: #F5EBE5;
@@ -80,6 +93,13 @@ html.light {
   --c-gborder-md: rgba(0,0,0,0.10);
   --c-gborder-hi: rgba(0,0,0,0.15);
   --c-gborder-xl: rgba(0,0,0,0.18);
+  --tw-sand: #F6F4F2;
+  --tw-peach: #FFF0E0;
+  --tw-peach-deep: #FFE6CC;
+  --tw-card: rgba(255,255,255,0.6);
+  --tw-ink: #333333;
+  --tw-grey: #858585;
+  --tw-pill: rgba(255,250,245,0.72);
 }
 
 *, *::before, *::after {
@@ -175,14 +195,66 @@ body {
   transform: scaleX(1);
 }
 
-/* WhatsApp pulse */
-@keyframes whatsapp-pulse {
-  0%, 100% { box-shadow: 0 4px 16px rgba(37,211,102,0.35); }
-  50%       { box-shadow: 0 4px 32px rgba(37,211,102,0.60); }
+/* Hype translator (Manifesto) — always readable on touch, a game on hover devices */
+.hype-bad { text-decoration: line-through; text-decoration-color: #E8003D; }
+@media (hover: hover) {
+  .hype-bad { text-decoration-color: transparent; transition: text-decoration-color 200ms; }
+  .hype-good { opacity: 0.25; filter: blur(3px); transform: translateX(-6px); transition: opacity 250ms, filter 250ms, transform 300ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .hype-row:hover .hype-bad { text-decoration-color: #E8003D; animation: hype-shake 350ms; }
+  .hype-row:hover .hype-good { opacity: 1; filter: none; transform: none; }
+}
+@keyframes hype-shake {
+  20%, 60% { transform: translateX(-3px); }
+  40%, 80% { transform: translateX(3px); }
 }
 
-.animate-pulse-whatsapp {
-  animation: whatsapp-pulse 4s ease-in-out infinite;
+/* Editorial serif headlines (unlayered, so it wins over utility weights) */
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+html[lang="ar"] h1, html[lang="ar"] h2 { font-family: var(--font-arabic); letter-spacing: 0; }
+
+/* Sunset gradients (hero panels, cards, footer) */
+.sunset-down {
+  background: linear-gradient(180deg, #FFFFFF 6%, #FFCE9A 29%, #F16001 47%, #C10801 84%, #190600 111%);
+}
+.sunset-up {
+  background: linear-gradient(0deg, #FFFFFF 42%, #FFCE9A 58%, #F16001 82%, #C10801 92%, #190600 109%);
+}
+.sunset-card {
+  background: linear-gradient(180deg, #B30F01 0%, #E64A03 45%, #F7A35C 78%, #FFF0E0 100%);
+}
+.sunset-footer {
+  background: linear-gradient(180deg, #120402 0%, #1A0602 18%, #A80C02 48%, #F05A05 70%, #FFCE9A 90%, #FFF6EE 100%);
+}
+.dark-ink { background: #130604; }
+html.dark .sunset-down, html:not(.light) .sunset-down {
+  background: linear-gradient(180deg, #2A1206 0%, #7A2A05 26%, #F16001 50%, #C10801 82%, #190600 111%);
+}
+html.dark .sunset-up, html:not(.light) .sunset-up {
+  background: linear-gradient(0deg, #1E120C 40%, #5A2208 58%, #F16001 82%, #C10801 92%, #190600 109%);
+}
+
+/* Glossy CTA highlight */
+.btn-sunset {
+  background: #FF2F00;
+  box-shadow: inset 0 2px 1px rgba(255,255,255,0.5), inset 0 0.6px 0.6px -1.25px rgba(255,255,255,0.72), 0 10px 30px -10px rgba(255,47,0,0.6);
+}
+
+
+/* Film grain over gradients */
+.grain { isolation: isolate; }
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Reduced motion */
@@ -205,3 +277,24 @@ body {
     animation: none;
   }
 }
+
+/* Footer card: white melting into orange toward the corner */
+.footer-card {
+  background:
+    radial-gradient(ellipse 70% 90% at 100% 100%, #F7A35C 0%, rgba(255, 217, 184, 0.6) 40%, transparent 75%),
+    linear-gradient(160deg, #FFFFFF 0%, #FFF6EE 55%, #FFE2CC 100%);
+  color: #1C1410;
+}
+html.dark .footer-card, html:not(.light) .footer-card {
+  background:
+    radial-gradient(ellipse 70% 90% at 100% 100%, rgba(193, 8, 1, 0.55) 0%, rgba(122, 42, 5, 0.35) 45%, transparent 75%),
+    linear-gradient(160deg, #1A1412 0%, #1C1210 55%, #2A1206 100%);
+  color: #FFF4E6;
+}
+
+/* Logo-dot pattern motion (OrangeCard) */
+@keyframes dot-drift { from { transform: translate(0, 0) } to { transform: translate(-2100px, -1260px) } }
+.animate-dot-drift { animation: dot-drift 160s linear infinite; will-change: transform }
+@keyframes dot-flash { 0%, 100% { opacity: 0 } 50% { opacity: 1 } }
+.dot-flash { opacity: 0; animation: dot-flash 5s ease-in-out infinite }
+@media (prefers-reduced-motion: reduce) { .dot-flash, .animate-dot-drift { animation: none } }

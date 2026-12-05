@@ -4,98 +4,74 @@ import { useI18n } from '../../lib/i18n'
 /** Photos stay in code; copy lives in `t.testimonials.items`. */
 const TESTIMONIAL_PHOTOS = ['/images/Max.png', '/images/Basel.png', null, null] as const
 
-export function Testimonials() {
-  const { t, lang } = useI18n()
-  return (
-    <section className="section-gap bg-[var(--c-bg)] relative overflow-hidden">
-      <div className="relative z-10 max-w-6xl mx-auto px-6">
-        {/* Decorative quotes (inside content container) */}
-        <div
-          className="pointer-events-none absolute left-6 top-[-8.5rem] z-0 select-none"
-          style={{
-            fontSize: 'clamp(10rem, 22vw, 27.5rem)',
-            opacity: 0.1,
-            color: 'rgb(245, 94, 0)',
-            transform: 'rotate(-30deg) translateY(56px)',
-            fontFamily: 'Amiri, serif',
-            lineHeight: 1,
-          }}
-          aria-hidden="true"
-        >
-          “
-        </div>
-        <div
-          className="pointer-events-none absolute bottom-[-8rem] right-6 z-0 select-none"
-          style={{
-            fontSize: 'clamp(10rem, 22vw, 27.5rem)',
-            opacity: 0.1,
-            color: 'rgb(245, 94, 0)',
-            transform: 'rotate(18deg) translateY(240px)',
-            fontFamily: 'Amiri, serif',
-            lineHeight: 1,
-          }}
-          aria-hidden="true"
-        >
-          ”
-        </div>
+type Item = { quote: string; name: string; role: string; initial: string; project: string }
 
-        <FadeIn className="mb-12">
-          <p className="text-xs font-semibold uppercase tracking-widest mb-3 text-[#F55E00]">
-            {t.testimonials.label}
-          </p>
-          <h2 className="font-semibold text-[var(--c-hi)] tracking-[-0.02em]" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.75rem)' }}>
-            {t.testimonials.heading}
-          </h2>
+function Person({ item, i, light }: { item: Item; i: number; light?: boolean }) {
+  const photo = TESTIMONIAL_PHOTOS[i]
+  return (
+    <figcaption className="mt-auto flex items-center gap-3 pt-5">
+      <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-[#F55E00]/20">
+        {photo ? (
+          <img src={photo} alt={item.name} className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center font-[family-name:var(--font-display)] text-xl text-[#C2410C]">{item.initial}</div>
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className={`truncate font-mono text-[14px] uppercase ${light ? 'text-white' : 'text-[var(--tw-ink)]'}`}>{item.name}</p>
+        <p className={`truncate font-mono text-[11px] uppercase ${light ? 'text-white/70' : 'text-[var(--tw-grey)]'}`}>{item.role}</p>
+      </div>
+    </figcaption>
+  )
+}
+
+function Quote({ item, i, big, className = '' }: { item: Item; i: number; big?: boolean; className?: string }) {
+  return (
+    <FadeIn delay={i * 0.06} className={className}>
+      <figure className="m-0 flex h-full flex-col rounded-3xl border border-[var(--c-gborder-md)] bg-[var(--tw-card)] p-6 md:p-7">
+        <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.04em] text-[#C2410C]">{item.project}</p>
+        <blockquote
+          className={`m-0 text-[var(--tw-ink)] ${big ? 'font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.4rem)] leading-[1.1] tracking-[-0.02em]' : 'text-[15px] font-medium leading-[1.4]'}`}
+        >
+          {item.quote}
+        </blockquote>
+        <Person item={item} i={i} />
+      </figure>
+    </FadeIn>
+  )
+}
+
+// Bento box: tiles of different sizes interlocking on a 4-column grid
+export function Testimonials() {
+  const { t } = useI18n()
+  const items = t.testimonials.items as Item[]
+  const [a, b, c, d] = items
+
+  return (
+    <section className="isolate section-gap relative bg-[linear-gradient(var(--tw-peach)_0%,var(--tw-sand)_70%)]">
+      <div className="mx-auto grid max-w-[1280px] gap-3 px-4 md:grid-cols-4 md:auto-rows-[minmax(210px,auto)] md:px-8">
+        {/* heading tile */}
+        <FadeIn className="md:col-span-2">
+          <div className="sunset-card grain relative flex h-full min-h-[210px] flex-col justify-end overflow-hidden rounded-3xl p-7">
+            <p className="relative z-10 mb-2 font-mono text-[12px] uppercase tracking-[0.06em] text-white/85">{t.testimonials.label}</p>
+            <h2 className="relative z-10 text-white" style={{ fontSize: 'clamp(2rem, 3.6vw, 3.25rem)', lineHeight: 1.02 }}>
+              {t.testimonials.heading}
+            </h2>
+          </div>
         </FadeIn>
 
-        <div
-          key={lang}
-          className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory md:grid md:grid-cols-2 lg:grid-cols-4 md:overflow-visible"
-        >
-          {t.testimonials.items.map(({ quote, name, role, flag, initial, project }, i) => (
-            <FadeIn key={name} delay={i * 0.15} className="min-w-[85vw] md:min-w-0 snap-start self-stretch flex flex-col">
-              {/* Card Style B - glass/frosted */}
-              <div className="relative p-6 rounded-2xl overflow-hidden bg-[var(--c-glass-lo)] backdrop-blur-2xl border border-[var(--c-gborder-md)] transition-all duration-300 hover:border-[var(--c-gborder-xl)] hover:bg-[var(--c-glass-hi)] hover:shadow-[0_16px_48px_rgba(0,0,0,0.4)] hover:-translate-y-1 group flex flex-col h-full min-h-[220px]">
-                {/* Decorative quote mark */}
-                <span className="absolute top-4 left-5 text-[80px] leading-none font-serif text-[#F55E00] opacity-[0.08] select-none pointer-events-none transition-opacity duration-300 group-hover:opacity-[0.14]">
-                  "
-                </span>
+        {a && <Quote item={a} i={0} big className="md:col-span-2 md:row-span-2" />}
+        {b && <Quote item={b} i={1} className="md:row-span-2" />}
 
-                {/* Top-left gradient bleed */}
-                <div className="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-[#F55E00]/5 to-transparent rounded-2xl pointer-events-none" />
+        {/* work tile */}
+        <FadeIn delay={0.1}>
+          <div className="relative h-full min-h-[210px] overflow-hidden rounded-3xl">
+            <img src="/images/SKMD1.jpg" alt="Dubai Sports World platform" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          </div>
+        </FadeIn>
 
-                <div className="relative z-10 flex flex-col flex-1 mt-auto">
-                  <blockquote className="text-[var(--c-body)] text-[15px] leading-relaxed italic mb-5 flex-1">
-                    {quote}
-                  </blockquote>
-
-                  <footer className="space-y-2">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full border border-[var(--c-border)] overflow-hidden shrink-0">
-                      {TESTIMONIAL_PHOTOS[i] ? (
-                        <img src={TESTIMONIAL_PHOTOS[i]!} alt={name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-[#F55E00]/30 to-[#E8003D]/20 flex items-center justify-center text-[var(--c-hi)] text-[12px] font-semibold">
-                          {initial}
-                        </div>
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-[var(--c-hi)] text-[13px] font-semibold truncate">
-                        {name} {flag}
-                      </div>
-                      <div className="text-[var(--c-muted)] text-[11px] truncate">{role}</div>
-                    </div>
-                  </div>
-                  <div className="inline-block px-2 py-1 rounded-full bg-[var(--c-raised)] border border-[var(--c-border)] text-[var(--c-muted)] text-[10px] font-mono">
-                    {project}
-                  </div>
-                </footer>
-                </div>
-              </div>
-            </FadeIn>
-          ))}
-        </div>
+        {c && <Quote item={c} i={2} />}
+        {d && <Quote item={d} i={3} className="md:col-span-2" />}
       </div>
     </section>
   )
