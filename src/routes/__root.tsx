@@ -11,11 +11,10 @@ import { I18nProvider, useI18n } from '../lib/i18n'
 import appCss from '../styles.css?url'
 
 const ANTI_FLASH_SCRIPT = `(function(){
-  var t=localStorage.getItem('theme');
+  var t,l;try{t=localStorage.getItem('theme');l=localStorage.getItem('lang')}catch(e){}
   var prefersDark=window.matchMedia('(prefers-color-scheme:dark)').matches;
   var resolved=t==='light'?'light':t==='dark'?'dark':prefersDark?'dark':'light';
   document.documentElement.classList.add(resolved);
-  var l=localStorage.getItem('lang');
   if(l==='ar'){document.documentElement.setAttribute('dir','rtl');document.documentElement.setAttribute('lang','ar');}
   else{document.documentElement.setAttribute('dir','ltr');document.documentElement.setAttribute('lang','en');}
 })();`
@@ -121,7 +120,7 @@ function NotFoundScreen() {
                 />
                 <span className="font-semibold tracking-tight">Jayed Studio</span>
               </div>
-              <span className="rounded-full border border-[#F55E00]/35 bg-[#F55E00]/10 px-3 py-2 text-xs font-mono text-white/85">
+              <span className="rounded-full border border-[#F55E00]/35 bg-[#F55E00]/10 px-3 py-2 text-xs font-mono text-[#C2410C]">
                 NOT_FOUND
               </span>
             </div>
@@ -145,22 +144,22 @@ function NotFoundScreen() {
                 </Link>
                 <Link
                   to="/projects"
-                  className="no-underline inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white/90
-                    bg-[var(--c-raised)]/60 border border-white/10 backdrop-blur-sm transition-transform duration-200"
+                  className="no-underline inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-[var(--c-hi)]
+                    bg-[var(--c-raised)]/60 border border-[var(--c-gborder-md)] backdrop-blur-sm transition-transform duration-200"
                 >
                   {isAr ? 'عرض المشاريع' : 'View projects'}
                 </Link>
                 <Link
                   to="/blogs"
-                  className="no-underline inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white/90
-                    bg-[var(--c-raised)]/60 border border-white/10 backdrop-blur-sm transition-transform duration-200"
+                  className="no-underline inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-[var(--c-hi)]
+                    bg-[var(--c-raised)]/60 border border-[var(--c-gborder-md)] backdrop-blur-sm transition-transform duration-200"
                 >
                   {isAr ? 'قراءة المدونة' : 'Read blogs'}
                 </Link>
                 <Link
                   to="/quote"
-                  className="no-underline inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white/90
-                    bg-[var(--c-raised)]/60 border border-white/10 backdrop-blur-sm transition-transform duration-200"
+                  className="no-underline inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-[var(--c-hi)]
+                    bg-[var(--c-raised)]/60 border border-[var(--c-gborder-md)] backdrop-blur-sm transition-transform duration-200"
                 >
                   {isAr ? 'احصل على عرض سعر' : 'Get a quote'}
                 </Link>
@@ -169,10 +168,10 @@ function NotFoundScreen() {
             </div>
           </div>
 
-          <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          <div className="px-7 sm:px-10 py-5 flex flex-wrap items-center justify-between gap-2 text-xs text-white/35">
+          <div className="h-px bg-gradient-to-r from-transparent via-[var(--c-gborder-md)] to-transparent" />
+          <div className="px-7 sm:px-10 py-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--c-muted)]">
             <span>
-              <span className="text-white/70 font-semibold">چيد</span> —{' '}
+              <span className="text-[var(--c-body)] font-semibold">چيد</span> —{' '}
               {isAr ? 'نبني ما يهم، ونُسلّم ما يعمل.' : 'building what matters, shipping what works.'}
             </span>
             <span>© 2026 Jayed Studio</span>

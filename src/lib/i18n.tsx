@@ -609,7 +609,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [t, setT] = useState<T>(translations.en)
 
   useEffect(() => {
-    const stored = localStorage.getItem('lang') as Lang | null
+    let stored: string | null = null
+    try { stored = localStorage.getItem('lang') } catch {} // storage can be blocked
     const resolved: Lang = stored === 'ar' ? 'ar' : 'en'
     setLangState(resolved)
     applyLang(resolved)
@@ -625,7 +626,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   function setLang(newLang: Lang) {
     setLangState(newLang)
-    localStorage.setItem('lang', newLang)
+    try { localStorage.setItem('lang', newLang) } catch {}
     applyLang(newLang)
     if (newLang === 'ar') {
       void import('./translations.ar').then((m) => setT(m.translationsAr as unknown as T))

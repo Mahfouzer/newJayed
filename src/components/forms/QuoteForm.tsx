@@ -1,5 +1,5 @@
 import { useReducer, useState } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { submitQuote, type QuoteData } from '../../lib/email'
 import { useI18n } from '../../lib/i18n'
 
@@ -160,7 +160,6 @@ export function QuoteForm() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
-  const reduced = useReducedMotion()
 
   const set = (field: keyof Omit<State, 'step'>, value: string) =>
     dispatch({ type: 'SET', field, value })
@@ -273,7 +272,7 @@ export function QuoteForm() {
         <motion.div
           key={state.step}
           custom={direction}
-          variants={reduced ? {} : slideVariants}
+          variants={slideVariants}
           initial="enter"
           animate="center"
           exit="exit"

@@ -1,4 +1,4 @@
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { motion, useInView } from 'framer-motion'
 import { useRef } from 'react'
 
 interface FadeInProps {
@@ -20,7 +20,6 @@ export function FadeIn({
 }: FadeInProps) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-72px' })
-  const reduced = useReducedMotion()
 
   const initial = {
     opacity: 0,
@@ -29,13 +28,14 @@ export function FadeIn({
   }
 
   return (
+    // ponytail: reduced motion is handled by MotionConfig in __root (slide skipped, fade kept)
     <motion.div
       ref={ref}
-      initial={reduced ? {} : initial}
-      animate={inView ? { opacity: 1, y: 0, x: 0 } : reduced ? {} : initial}
+      initial={initial}
+      animate={inView ? { opacity: 1, y: 0, x: 0 } : initial}
       transition={{
-        duration: reduced ? 0 : duration,
-        delay: reduced ? 0 : delay,
+        duration,
+        delay,
         ease: [0.16, 1, 0.3, 1],
       }}
       className={className}
