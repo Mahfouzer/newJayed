@@ -55,15 +55,17 @@ export function Process() {
 
   return (
     <section ref={sectionRef} className="isolate relative bg-[var(--tw-sand)]" style={{ height: reduced ? undefined : `${100 + beats.length * 22}vh` }}>
-      <div className={`isolate ${reduced ? 'relative section-gap' : 'sticky top-0 flex min-h-screen items-center py-24'}`}>
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+      {/* below lg the pinned panel is exactly one screen: heading on top, the chat fills the rest */}
+      <div className={`isolate ${reduced ? 'relative section-gap' : 'sticky top-0 flex h-svh flex-col pb-6 pt-24 lg:h-auto lg:min-h-screen lg:flex-row lg:items-center lg:py-24'}`}>
+      <div className={`mx-auto grid w-full max-w-6xl px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-20 ${reduced ? 'gap-12' : 'min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-6 lg:flex-none lg:grid-rows-none'}`}>
         <div>
           <FadeIn>
             <p className="mb-3 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--c-muted)]">{t.process.label}</p>
-            <h2 className="mb-6 text-[var(--c-hi)]" style={{ fontSize: 'clamp(2.25rem, 5vw, 3.75rem)', lineHeight: 1.02 }}>
+            <h2 className="text-[var(--c-hi)]" style={{ fontSize: 'clamp(2.25rem, 5vw, 3.75rem)', lineHeight: 1.02 }}>
               {t.process.heading}
             </h2>
-            <ol className="space-y-2">
+            {/* the step list only fits beside the chat; on phones the replies carry the same titles */}
+            <ol className={`mt-6 space-y-2 ${reduced ? '' : 'hidden lg:block'}`}>
               {steps.map((s, i) => (
                 <li
                   key={s.title}
@@ -74,12 +76,12 @@ export function Process() {
                 </li>
               ))}
             </ol>
-            <p className="mt-8 max-w-sm text-sm text-[var(--c-muted)]">{t.process.footer}</p>
+            <p className="mt-4 max-w-sm text-sm text-[var(--c-muted)] lg:mt-8">{t.process.footer}</p>
           </FadeIn>
         </div>
 
         {/* The chat */}
-        <div className="overflow-hidden rounded-[32px] border border-[var(--c-gborder-md)] bg-[#FFDCC2] shadow-[0_40px_80px_-50px_rgba(71,24,7,0.5)]">
+        <div className="flex min-h-0 flex-col overflow-hidden rounded-[32px] border border-[var(--c-gborder-md)] bg-[#FFDCC2] shadow-[0_40px_80px_-50px_rgba(71,24,7,0.5)]">
           <div className="flex items-center gap-3 bg-[#1C1410] px-5 py-4 text-white">
             <img src="/images/jayed-logo.webp" alt="" className="h-9 w-9 rounded-full bg-white object-contain p-1.5" />
             <div className="min-w-0 flex-1">
@@ -88,7 +90,7 @@ export function Process() {
             </div>
           </div>
 
-          <div className="flex h-[min(560px,62vh)] flex-col justify-end gap-3 overflow-hidden px-4 py-6 [mask-image:linear-gradient(to_bottom,transparent,black_12%)] md:px-6">
+          <div className={`flex flex-col justify-end gap-3 overflow-hidden px-4 py-6 [mask-image:linear-gradient(to_bottom,transparent,black_12%)] md:px-6 ${reduced ? 'h-[min(560px,62vh)]' : 'min-h-0 flex-1 lg:h-[min(560px,62vh)] lg:flex-none'}`}>
             <AnimatePresence initial={false} mode="popLayout">
               {steps.map((s, i) => [
                 has('client', i) && (
