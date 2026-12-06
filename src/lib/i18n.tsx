@@ -265,11 +265,11 @@ export const translations = {
         { label: 'Get a Quote', to: '/quote' },
       ] as { label: string; to: string }[],
       cities: [
-        { label: 'Web development in Riyadh', to: '/cities/riyadh' },
-        { label: 'Web development in Dubai', to: '/cities/dubai' },
-        { label: 'Web development in Kuwait', to: '/cities/kuwait' },
-        { label: 'Web development in Qatar', to: '/cities/qatar' },
-        { label: 'Web development in Cairo', to: '/cities/cairo' },
+        { label: 'Web development in Riyadh 🇸🇦', to: '/cities/riyadh' },
+        { label: 'Web development in Dubai 🇦🇪', to: '/cities/dubai' },
+        { label: 'Web development in Kuwait 🇰🇼', to: '/cities/kuwait' },
+        { label: 'Web development in Qatar 🇶🇦', to: '/cities/qatar' },
+        { label: 'Web development in Cairo 🇪🇬', to: '/cities/cairo' },
       ] as { label: string; to: string }[],
     },
     workPage: {

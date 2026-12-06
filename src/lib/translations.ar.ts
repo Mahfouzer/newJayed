@@ -263,11 +263,11 @@ export const translationsAr = {
       { label: 'احصل على عرض سعر', to: '/quote' },
     ] as { label: string; to: string }[],
     cities: [
-      { label: 'تطوير الويب في الرياض', to: '/cities/riyadh' },
-      { label: 'تطوير الويب في دبي', to: '/cities/dubai' },
-      { label: 'تطوير الويب في الكويت', to: '/cities/kuwait' },
-      { label: 'تطوير الويب في قطر', to: '/cities/qatar' },
-      { label: 'تطوير الويب في القاهرة', to: '/cities/cairo' },
+      { label: 'تطوير الويب في الرياض 🇸🇦', to: '/cities/riyadh' },
+      { label: 'تطوير الويب في دبي 🇦🇪', to: '/cities/dubai' },
+      { label: 'تطوير الويب في الكويت 🇰🇼', to: '/cities/kuwait' },
+      { label: 'تطوير الويب في قطر 🇶🇦', to: '/cities/qatar' },
+      { label: 'تطوير الويب في القاهرة 🇪🇬', to: '/cities/cairo' },
     ] as { label: string; to: string }[],
   },
   workPage: {
