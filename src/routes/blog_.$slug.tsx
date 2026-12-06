@@ -61,7 +61,7 @@ function HeroBlock({
 
   const inner = (
     <>
-      <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/20 text-white mb-5">
+      <span className="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/20 text-white mb-5">
         {meta.category}
       </span>
       <h1
@@ -111,7 +111,7 @@ function RelatedCard({
   const meta = getPostMetaForLang(p, lang)
   const inner = (
     <>
-      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F55E00]/10 text-[#C2410C] mb-3">
+      <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F55E00]/10 text-[#C2410C] mb-3">
         {meta.category}
       </span>
       <h3 className="font-semibold text-[1.35rem] text-[var(--c-hi)] leading-tight group-hover:text-[#C2410C] transition-colors line-clamp-2">

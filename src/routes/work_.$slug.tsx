@@ -480,7 +480,6 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
         <section className="py-20 bg-[var(--c-surface)]">
           <div className="max-w-3xl mx-auto px-8">
             <div className="relative p-10 rounded-2xl bg-[var(--c-glass-xs)] border border-[var(--c-gborder-md)]">
-              <span className="absolute top-6 start-8 text-[5rem] leading-none font-serif text-[#F55E00] opacity-[0.12] select-none">"</span>
               <blockquote className="relative z-10 text-xl text-[var(--c-body)] leading-relaxed mb-8 text-start">
                 {display.clientQuote.text}
               </blockquote>
@@ -510,7 +509,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
         {/* ─── CTA ─── */}
         <section className="py-24 bg-[var(--c-bg)]">
           <div className="max-w-7xl mx-auto px-8">
-            <div className="relative bg-[var(--c-surface)] rounded-3xl p-14 overflow-hidden border border-[var(--c-border)]">
+            <div className="relative bg-[var(--c-surface)] rounded-3xl p-8 md:p-14 overflow-hidden border border-[var(--c-border)]">
               <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
                 <div className="max-w-2xl text-start">
                   <h2 className="font-semibold text-[var(--c-hi)] leading-none mb-4" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.5rem)' }}>
@@ -521,7 +520,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
                 </div>
                 <Link
                   to="/quote"
-                  className="no-underline shrink-0 inline-flex items-center gap-3 bg-[#F55E00] text-white px-8 py-4 rounded-full text-base font-semibold hover:bg-[#FF7A2D] transition-colors"
+                  className="no-underline shrink-0 inline-flex items-center gap-3 bg-[#F55E00] text-white px-6 md:px-8 py-4 rounded-full text-base font-semibold hover:bg-[#FF7A2D] transition-colors"
                 >
                   {t.workPage.startProject}
                 </Link>
@@ -619,7 +618,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
               <p className="text-[var(--c-body)] text-lg leading-relaxed mb-8">
                 {display.solution.body}
               </p>
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid gap-6 sm:grid-cols-2">
                 {display.solution.features.map((f) => (
                   <div key={f.name}>
                     <h4 className="font-semibold text-[var(--c-hi)] mb-2">{f.name}</h4>
@@ -698,7 +697,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
       {/* ─── CTA ─── */}
       <section className="py-24 bg-[var(--c-bg)]">
         <div className="max-w-7xl mx-auto px-8">
-          <div className="relative bg-[var(--c-surface)] rounded-3xl p-14 overflow-hidden border border-[var(--c-border)]">
+          <div className="relative bg-[var(--c-surface)] rounded-3xl p-8 md:p-14 overflow-hidden border border-[var(--c-border)]">
             {/* Glow blobs */}
 
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
@@ -714,7 +713,7 @@ export function ProjectDetailPageInner({ slug }: { slug: string }) {
               </div>
               <Link
                 to="/quote"
-                className="no-underline shrink-0 inline-flex items-center gap-3 bg-[#F55E00] text-white px-8 py-4 rounded-full text-base font-semibold hover:bg-[#FF7A2D] transition-colors"
+                className="no-underline shrink-0 inline-flex items-center gap-3 bg-[#F55E00] text-white px-6 md:px-8 py-4 rounded-full text-base font-semibold hover:bg-[#FF7A2D] transition-colors"
               >
                 {t.workPage.startProject}
               </Link>

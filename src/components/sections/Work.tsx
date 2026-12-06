@@ -38,7 +38,7 @@ function ProjectCard({ project, cta }: { project: Project; cta: string }) {
           decoding="async"
         />
       </div>
-      <div className="mt-5 flex items-baseline justify-between gap-6 px-1">
+      <div className="mt-5 flex flex-col gap-3 px-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
         <div className="min-w-0">
           <h3 className="text-[clamp(1.5rem,2.4vw,2rem)] leading-tight text-[var(--c-hi)]">{project.title}</h3>
           <p className="mt-1 text-sm text-[var(--c-muted)]">{project.desc}</p>
@@ -99,7 +99,7 @@ export function Work() {
           key={lang}
           ref={trackRef}
           style={desktop ? { x } : undefined}
-          className={`flex gap-8 px-6 will-change-transform lg:ps-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] ${desktop ? 'w-max' : 'snap-x snap-mandatory overflow-x-auto pb-4'}`}
+          className={`flex gap-8 px-6 will-change-transform lg:ps-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] ${desktop ? 'w-max' : 'snap-x snap-mandatory scroll-px-6 overflow-x-auto pb-4'}`}
         >
           {projects.map((p) => (
             <ProjectCard key={p.caseSlug} project={p} cta={t.work.exploreCase} />

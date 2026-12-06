@@ -49,7 +49,7 @@ export function Testimonials() {
 
   return (
     <section className="isolate section-gap relative bg-[linear-gradient(var(--tw-peach)_0%,var(--tw-sand)_70%)]">
-      <div className="mx-auto grid max-w-[1280px] gap-3 px-4 md:grid-cols-4 md:auto-rows-[minmax(210px,auto)] md:px-8">
+      <div className="mx-auto grid max-w-[1280px] gap-3 px-4 md:grid-cols-2 md:px-8 lg:grid-cols-4 lg:auto-rows-[minmax(210px,auto)]">
         {/* heading tile */}
         <FadeIn className="md:col-span-2">
           <div className="sunset-card grain relative flex h-full min-h-[210px] flex-col justify-end overflow-hidden rounded-3xl p-7">
@@ -60,8 +60,8 @@ export function Testimonials() {
           </div>
         </FadeIn>
 
-        {a && <Quote item={a} i={0} big className="md:col-span-2 md:row-span-2" />}
-        {b && <Quote item={b} i={1} className="md:row-span-2" />}
+        {a && <Quote item={a} i={0} big className="md:col-span-2 lg:row-span-2" />}
+        {b && <Quote item={b} i={1} className="lg:row-span-2" />}
 
         {/* work tile */}
         <FadeIn delay={0.1}>
@@ -71,7 +71,7 @@ export function Testimonials() {
         </FadeIn>
 
         {c && <Quote item={c} i={2} />}
-        {d && <Quote item={d} i={3} className="md:col-span-2" />}
+        {d && <Quote item={d} i={3} className="lg:col-span-2" />}
       </div>
     </section>
   )
