@@ -416,7 +416,6 @@ export const translations = {
       heroTagline: 'Building what matters, shipping what works.',
       heroStrong: 'On time. On budget. No overkill.',
       cta: 'Get a Straight Quotation →',
-      testimonialsHeading: 'Clients who trusted us.',
       seeWorkIn: 'See our work in {city} →',
     },
     whyJayed: {

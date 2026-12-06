@@ -413,7 +413,6 @@ export const translationsAr = {
     heroTagline: 'نبني ما يهم، ونُسلّم ما يعمل.',
     heroStrong: 'في الوقت. بالميزانية. بلا تعقيدات.',
     cta: '← احصل على عرض سعر مباشر',
-    testimonialsHeading: 'عملاء وثقوا بنا.',
     seeWorkIn: 'شاهد أعمالنا في {city} ←',
   },
   whyJayed: {
