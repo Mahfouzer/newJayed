@@ -2,22 +2,11 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Check, X } from 'lucide-react'
 import { FadeIn } from '../components/ui/FadeIn'
 import { PageHero, pillWhite } from '../components/ui/OrangeCard'
-import { OrganizationSchema } from '../components/seo/OrganizationSchema'
-import { useI18n } from '../lib/i18n'
+import { translations, useI18n } from '../lib/i18n'
+import { seoHead } from '../lib/seo'
 
 export const Route = createFileRoute('/about')({
-  head: () => ({
-    meta: [
-      { title: 'About - Jayed Studio | Good Enough.' },
-      {
-        name: 'description',
-        content:
-          'An Egyptian software studio. We build websites, mobile apps, and e-commerce for SMEs across Egypt and the Gulf. Honest pricing. Real timelines.',
-      },
-      { property: 'og:title', content: 'About - Jayed Studio | Good Enough.' },
-    ],
-    links: [{ rel: 'canonical', href: 'https://jayed.studio/about' }],
-  }),
+  head: () => seoHead({ path: '/about', ...translations.en.pageMeta.about }),
   component: AboutPage,
 })
 
@@ -83,8 +72,6 @@ function AboutPage() {
 
   return (
     <div className="bg-[var(--c-bg)]">
-      <OrganizationSchema />
-
       <PageHero
         label={a.label}
         title={<>{a.heroPrefix}<span className="font-arabic">چيد</span>{a.heroSuffix}</>}

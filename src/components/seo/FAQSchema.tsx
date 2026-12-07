@@ -1,3 +1,4 @@
+import { JsonLd } from './JsonLd'
 import { useI18n } from '../../lib/i18n'
 
 export function FAQSchema() {
@@ -5,7 +6,6 @@ export function FAQSchema() {
   const items = t.faq.items
 
   const schema = {
-    '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: items.map((f) => ({
       '@type': 'Question',
@@ -17,10 +17,5 @@ export function FAQSchema() {
     })),
   }
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  )
+  return <JsonLd data={schema} />
 }

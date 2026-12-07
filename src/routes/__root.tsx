@@ -27,46 +27,16 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Web & Mobile App Dev for SMEs | Jayed Studio' },
-      {
-        name: 'description',
-        content:
-          'Websites, mobile apps, and e-commerce for SMEs in Egypt and the Gulf. On time. On budget. No overkill. Free quotation in 24 hours.',
-      },
-      {
-        name: 'keywords',
-        content:
-          'user experience, developer experience, custom web development, MENA software development, Saudi Arabia web development, UAE mobile applications, Egypt software solutions, web design agency, React development, TailwindCSS, TypeScript, startup software, SME tech partner',
-      },
       { name: 'robots', content: 'index, follow' },
       { name: 'theme-color', content: '#E86329' },
       { name: 'author', content: 'Jayed Studio' },
-
-      // Open Graph
+      // title, description, canonical, og:* and twitter:* come from seoHead() in each route
       { property: 'og:site_name', content: 'Jayed Studio' },
-      { property: 'og:type', content: 'website' },
-      { property: 'og:url', content: 'https://jayed.studio/' },
-      { property: 'og:title', content: 'Web & Mobile App Dev for SMEs | Jayed Studio' },
-      {
-        property: 'og:description',
-        content:
-          'Websites, mobile apps, and e-commerce for SMEs in Egypt and the Gulf. On time. On budget. No overkill.',
-      },
-      { property: 'og:image', content: 'https://jayed.studio/icon.png' },
       { property: 'og:locale', content: 'en_US' },
       { property: 'og:locale:alternate', content: 'ar_SA' },
-
-      // Twitter
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:site', content: '@jayedstudio' },
       { name: 'twitter:creator', content: '@mahfouzer' },
-      { name: 'twitter:title', content: 'Web & Mobile App Dev for SMEs | Jayed Studio' },
-      {
-        name: 'twitter:description',
-        content:
-          'Websites, mobile apps, and e-commerce for SMEs in Egypt and the Gulf. On time. On budget. No overkill.',
-      },
-      { name: 'twitter:image', content: 'https://jayed.studio/icon.png' },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
@@ -184,7 +154,7 @@ function NotFoundScreen() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html suppressHydrationWarning>
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: ANTI_FLASH_SCRIPT }} />

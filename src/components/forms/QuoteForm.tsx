@@ -1,4 +1,4 @@
-import { useReducer, useState } from 'react'
+import { useId, useReducer, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { submitQuote, type QuoteData } from '../../lib/email'
 import { useI18n } from '../../lib/i18n'
@@ -130,14 +130,15 @@ function Field({
   required?: boolean
   children: React.ReactNode
 }) {
+  // ponytail: wrapping the control in its <label> names it natively, no ids needed
   return (
-    <div>
-      <label className="mb-2 block text-[13px] font-medium text-[var(--c-body)]">
+    <label className="block">
+      <span className="mb-2 block text-[13px] font-medium text-[var(--c-body)]">
         {label}
-        {required && <span className="ms-1 text-[#F55E00]">*</span>}
-      </label>
+        {required && <span aria-hidden="true" className="ms-1 text-[#F55E00]">*</span>}
+      </span>
       {children}
-    </div>
+    </label>
   )
 }
 
@@ -160,6 +161,7 @@ export function QuoteForm() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
+  const questionId = useId()
 
   const set = (field: keyof Omit<State, 'step'>, value: string) =>
     dispatch({ type: 'SET', field, value })
@@ -255,7 +257,7 @@ export function QuoteForm() {
   return (
     <div className="flex min-h-[744px] flex-col md:h-[744px]">
       <div className="mb-8">
-        <div className="mb-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.06em]">
+        <div className="mb-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.06em]" aria-live="polite">
           <span className="text-[#C2410C]">{qf.steps[state.step].label}</span>
           <span className="text-[var(--c-muted)]">{state.step + 1} / {qf.steps.length}</span>
         </div>
@@ -271,6 +273,8 @@ export function QuoteForm() {
       <AnimatePresence mode="wait" custom={direction}>
         <motion.div
           key={state.step}
+          role="group"
+          aria-labelledby={questionId}
           custom={direction}
           variants={slideVariants}
           initial="enter"
@@ -278,7 +282,7 @@ export function QuoteForm() {
           exit="exit"
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         >
-          <p className="mb-6 font-[family-name:var(--font-display)] text-[var(--c-hi)]" style={{ fontSize: 'clamp(1.75rem, 3vw, 2.25rem)', lineHeight: 1.1 }}>
+          <p id={questionId} className="mb-6 font-[family-name:var(--font-display)] text-[var(--c-hi)]" style={{ fontSize: 'clamp(1.75rem, 3vw, 2.25rem)', lineHeight: 1.1 }}>
             {qf.steps[state.step].question}
           </p>
 
@@ -344,6 +348,8 @@ export function QuoteForm() {
                 <Field label={qf.fields.name} required>
                   <input
                     type="text"
+                    name="name"
+                    autoComplete="name"
                     required
                     value={state.name}
                     onChange={(e) => set('name', e.target.value)}
@@ -354,6 +360,8 @@ export function QuoteForm() {
                 <Field label={qf.fields.company}>
                   <input
                     type="text"
+                    name="company"
+                    autoComplete="organization"
                     value={state.company}
                     onChange={(e) => set('company', e.target.value)}
                     placeholder={qf.placeholders.company}
@@ -365,6 +373,8 @@ export function QuoteForm() {
                 <Field label={qf.fields.email} required>
                   <input
                     type="email"
+                    name="email"
+                    autoComplete="email"
                     required
                     value={state.email}
                     onChange={(e) => set('email', e.target.value)}
@@ -375,6 +385,8 @@ export function QuoteForm() {
                 <Field label={qf.fields.phone}>
                   <input
                     type="tel"
+                    name="phone"
+                    autoComplete="tel"
                     value={state.phone}
                     onChange={(e) => set('phone', e.target.value)}
                     placeholder={qf.placeholders.phone}
@@ -385,6 +397,7 @@ export function QuoteForm() {
               <Field label={qf.fields.notes}>
                 <textarea
                   rows={4}
+                  name="notes"
                   value={state.notes}
                   onChange={(e) => set('notes', e.target.value)}
                   placeholder={qf.placeholders.notes}
@@ -392,7 +405,7 @@ export function QuoteForm() {
                 />
               </Field>
 
-              {error && <p className="text-sm text-[#E8003D]">{error}</p>}
+              {error && <p role="alert" className="text-sm text-[#E8003D]">{error}</p>}
 
               <motion.button
                 type="submit"

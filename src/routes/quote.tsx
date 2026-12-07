@@ -2,24 +2,13 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Zap, MessagesSquare, Target, Handshake } from 'lucide-react'
 import { QuoteForm } from '../components/forms/QuoteForm'
 import { OrangeCard } from '../components/ui/OrangeCard'
-import { useI18n } from '../lib/i18n'
+import { translations, useI18n } from '../lib/i18n'
+import { seoHead } from '../lib/seo'
 
 const TRUST_ICONS = [Zap, MessagesSquare, Target, Handshake]
 
 export const Route = createFileRoute('/quote')({
-  head: () => ({
-    meta: [
-      { title: 'Get a Straight Quote | Jayed Studio' },
-      { name: 'description', content: 'Tell us what you need and get a real price and timeline in 24 hours. No discovery calls, no upsell, no overkill.' },
-      { property: 'og:url', content: 'https://jayed.studio/quote' },
-      { property: 'og:title', content: 'Get a Straight Quote | Jayed Studio' },
-      { property: 'og:description', content: 'Tell us what you need and get a real price and timeline in 24 hours. No discovery calls, no upsell, no overkill.' },
-      { property: 'og:image', content: 'https://jayed.studio/icon.png' },
-      { name: 'twitter:title', content: 'Get a Straight Quote | Jayed Studio' },
-      { name: 'twitter:description', content: 'Tell us what you need and get a real price and timeline in 24 hours. No discovery calls, no upsell, no overkill.' },
-    ],
-    links: [{ rel: 'canonical', href: 'https://jayed.studio/quote' }],
-  }),
+  head: () => seoHead({ path: '/quote', ...translations.en.pageMeta.quote }),
   component: QuotePage,
 })
 

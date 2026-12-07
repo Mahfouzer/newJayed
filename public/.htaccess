@@ -1,18 +1,118 @@
+# =============================================================================
+# jayed.studio  .htaccess  -- Hostinger / LiteSpeed
+# Upload to public_html/.htaccess together with the dist/client contents.
+#
+# WHY THE OLD FILE WAS WRONG
+#  - "RewriteRule . /index.html [L]" served the HOME page with HTTP 200 for every
+#    unknown URL (/anything, /work/x, /blog/x, /assets/x): soft 404s + duplicate
+#    content. Every real route is prerendered to <route>/index.html (vite.config.ts
+#    prerender.crawlLinks + autoSubfolderIndex; 48 pages in dist/client), so the
+#    SPA fallback is no longer needed and is removed. Unknown URLs now get the real
+#    404 (ErrorDocument -> /404.html, which carries <meta name="robots" content="noindex">).
+#  - The only routes that were NOT prerendered are /work, /work/:slug, /blog,
+#    /blog/:slug (src/routes/work.tsx:44, work_.$slug.tsx:337, blog.tsx:9,
+#    blog_.$slug.tsx:18). They are client-side redirect() loaders. Crawlers need
+#    real 301s, so they are handled here instead.
+#  - Apache/LiteSpeed 301s /projects/samama -> /projects/samama/ (directory slash),
+#    but canonicals, sitemap and og:url all use NO trailing slash. We make the
+#    server agree with the build: slashless is the single canonical form.
+#  - www.jayed.studio returned 200 (duplicate host). Now 301 to the apex.
+# =============================================================================
+
+# Real 404 for anything that is not a file (also fixes /assets/missing.js = 200)
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
+
+# Slashless URLs: stop mod_dir from adding "/" itself; we route explicitly below.
+# TO CONFIRM on LiteSpeed after upload (see test list at the bottom). If
+# "DirectorySlash Off" is ignored, delete this line AND the two "slash" rules and
+# instead change canonical/og:url/sitemap to the trailing-slash form in the build.
+DirectorySlash Off
+DirectoryIndex index.html
+# With DirectorySlash Off a slashless request for a folder without index.html
+# could list its files, so directory listings are switched off explicitly.
+Options -Indexes
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Serve real files (assets, 404.html, 500.html, etc.)
-  RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
-  RewriteRule ^ - [L]
+  # 1. www -> apex, https, ONE hop (also covers http://www)
+  RewriteCond %{HTTP_HOST} ^www\.jayed\.studio$ [NC]
+  RewriteRule ^ https://jayed.studio%{REQUEST_URI} [R=301,L]
 
-  # SPA fallback (TanStack Router handles routes in-browser)
-  RewriteRule . /index.html [L]
+  # 1b. http -> https on the apex, also ONE hop (Hostinger does this too, but then
+  #     an http URL with a trailing slash would take two redirects)
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://jayed.studio%{REQUEST_URI} [R=301,L]
+
+  # 2. Legacy April-build paths -> new equivalents (permanent).
+  #    Slugs are identical. Checked 2026-12-06: all 38 URLs in the live sitemap
+  #    exist in the new build. A slug that does not exist gets the real 404.
+  RewriteRule ^work/?$              /projects        [R=301,L]
+  RewriteRule ^work/(.+?)/?$        /projects/$1     [R=301,L]
+  RewriteRule ^blog/?$              /blogs           [R=301,L]
+  RewriteRule ^blog/(.+?)/?$        /blogs/$1        [R=301,L]
+
+  # 3. /index.html and /x/index.html -> clean URL
+  RewriteCond %{THE_REQUEST} \s/(.*?)index\.html[\s?]
+  RewriteRule ^(.*?)/?index\.html$ /$1 [R=301,L,NE]
+
+  # 4. Trailing slash -> none (page folders only; "/" itself is untouched). Folders
+  #    without an index.html (/assets/, /og/) skip this and fall through to the 404,
+  #    instead of a 403 from "Options -Indexes".
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # 5. Slashless directory request -> its prerendered index.html (internal, 200)
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.+)$ /$1/index.html [L]
+
+  # 6. Folders with no page (/assets, /og, /images) -> real 404, not a 403 listing refusal
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html !-f
+  RewriteRule ^ - [R=404,L]
+
+  # NO SPA fallback: anything else falls through to ErrorDocument 404.
 </IfModule>
 
-# Custom server error pages (for real server-level errors)
-ErrorDocument 404 /404.html
-ErrorDocument 500 /500.html
+# --- Security headers (transport_check.py on the live host: all missing) -------
+# Hostinger already injects "Content-Security-Policy: upgrade-insecure-requests";
+# do NOT add a full CSP here without testing: the root shell has an inline
+# anti-flash script (src/routes/__root.tsx:~17) and Google Fonts.
+<IfModule mod_headers.c>
+  # HSTS: add includeSubDomains/preload only after confirming every subdomain is HTTPS
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 
+  # JS and CSS are content-hashed in /assets (the build has no other .js/.css),
+  # so they can be cached forever. Images in /public keep their file names when
+  # replaced, so they get 7 days. HTML must revalidate so deploys show up.
+  <FilesMatch "\.(js|css|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(png|jpe?g|webp|avif|gif|svg|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(html|xml|txt|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# =============================================================================
+# POST-DEPLOY TESTS (curl -sI; expect):
+#  https://www.jayed.studio/about              301 -> https://jayed.studio/about
+#  http://jayed.studio/about                   301 -> https://jayed.studio/about (1 hop)
+#  /projects/samama/                           301 -> /projects/samama
+#  /projects/samama                            200 (served from projects/samama/index.html)
+#  /index.html , /about/index.html             301 -> / , /about
+#  /work  /work/samama  /blog  /blog/<slug>    301 -> /projects, /projects/samama, /blogs, /blogs/<slug>
+#  /no-such-page  /assets/missing.js /assets/   404 (not 200, not 403)
+#  /robots.txt /sitemap.xml                    200, and no redirect loop on any URL above
+#  Automated: bash scripts/check-hosting.sh
+# =============================================================================

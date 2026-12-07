@@ -2,34 +2,11 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { FadeIn } from '../components/ui/FadeIn'
 import { FAQSection } from '../components/sections/FAQSection'
 import { FAQSchema } from '../components/seo/FAQSchema'
-import { useI18n } from '../lib/i18n'
+import { translations, useI18n } from '../lib/i18n'
+import { seoHead } from '../lib/seo'
 
 export const Route = createFileRoute('/why-jayde')({
-  head: () => ({
-    meta: [
-      { title: 'Jayed vs Big Agencies | Jayed Studio' },
-      {
-        name: 'description',
-        content: "You don't need a 1,600-person agency. You need software that does the job. Here's why Jayed is different.",
-      },
-      { property: 'og:url', content: 'https://jayed.studio/why-jayde' },
-      { property: 'og:title', content: 'Jayed vs Big Agencies | Jayed Studio' },
-      {
-        property: 'og:description',
-        content: "You don't need a 1,600-person agency. You need software that does the job. Here's why Jayed is different.",
-      },
-      { property: 'og:image', content: 'https://jayed.studio/icon.png' },
-      { property: 'og:type', content: 'website' },
-      { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:title', content: 'Jayed vs Big Agencies | Jayed Studio' },
-      {
-        name: 'twitter:description',
-        content: "You don't need a 1,600-person agency. You need software that does the job. Here's why Jayed is different.",
-      },
-      { name: 'twitter:image', content: 'https://jayed.studio/icon.png' },
-    ],
-    links: [{ rel: 'canonical', href: 'https://jayed.studio/why-jayde' }],
-  }),
+  head: () => seoHead({ path: '/why-jayde', ...translations.en.pageMeta.whyJayed }),
   component: WhyJayedPage,
 })
 

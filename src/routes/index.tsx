@@ -8,30 +8,11 @@ import { Testimonials } from '../components/sections/Testimonials'
 import { FAQSection } from '../components/sections/FAQSection'
 import { QuoteSection } from '../components/sections/QuoteSection'
 import { FAQSchema } from '../components/seo/FAQSchema'
+import { translations } from '../lib/i18n'
+import { seoHead } from '../lib/seo'
 
 export const Route = createFileRoute('/')({
-  head: () => ({
-    meta: [
-      { title: 'Web & Mobile App Development for SMEs | Jayed Studio' },
-      {
-        name: 'description',
-        content:
-          'Websites, mobile apps, and e-commerce for SMEs in Egypt and the Gulf. On time. On budget. No overkill.',
-      },
-      { property: 'og:url', content: 'https://jayed.studio/' },
-      { property: 'og:title', content: 'Web & Mobile App Development for SMEs | Jayed Studio' },
-      {
-        property: 'og:description',
-        content:
-          'Websites, mobile apps, and e-commerce for SMEs in Egypt and the Gulf. On time. On budget. No overkill.',
-      },
-      { property: 'og:image', content: 'https://jayed.studio/icon.png' },
-      { name: 'twitter:title', content: 'Web & Mobile App Development for SMEs | Jayed Studio' },
-      { name: 'twitter:description', content: 'Websites, mobile apps, and e-commerce for SMEs in Egypt and the Gulf. On time. On budget. No overkill.' },
-      { name: 'twitter:image', content: 'https://jayed.studio/icon.png' },
-    ],
-    links: [{ rel: 'canonical', href: 'https://jayed.studio/' }],
-  }),
+  head: () => seoHead({ path: '/', ...translations.en.pageMeta.home }),
   component: HomePage,
 })
 

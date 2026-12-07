@@ -12,7 +12,7 @@ function Person({ item, i, light }: { item: Item; i: number; light?: boolean }) 
     <figcaption className="mt-auto flex items-center gap-3 pt-5">
       <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-[#F55E00]/20">
         {photo ? (
-          <img src={photo} alt={item.name} className="h-full w-full object-cover" />
+          <img src={photo} alt={item.name} loading="lazy" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center font-[family-name:var(--font-display)] text-xl text-[#C2410C]">{item.initial}</div>
         )}

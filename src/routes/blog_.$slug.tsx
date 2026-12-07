@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { OrangeCard } from '../components/ui/OrangeCard'
 import { ArticleSchema } from '../components/seo/ArticleSchema'
+import { isoMonth, postSeo } from '../lib/posts.meta'
 import { LtrIsolate } from '../components/ui/LtrIsolate'
 import type { Lang } from '../lib/i18n'
 import { useI18n } from '../lib/i18n'
@@ -145,7 +146,7 @@ export function BlogPostPage({ post }: { post: Post }) {
 
   return (
     <main className="min-h-screen bg-[var(--c-bg)]">
-      <ArticleSchema slug={post.slug} title={post.title} description={post.subtitle} datePublished={post.date} />
+      <ArticleSchema slug={post.slug} title={post.title} description={postSeo(post).description} datePublished={isoMonth(post.date)} />
       <OrangeCard className="mx-3 mt-3 md:mx-4 md:mt-4">
         <div className="mx-auto flex min-h-[min(68vh,620px)] max-w-6xl flex-col justify-end px-6 pb-14 pt-36">
           <Link

@@ -2,8 +2,9 @@ import { useEffect } from 'react'
 import { useRouterState } from '@tanstack/react-router'
 import type { Lang, T } from '../../lib/i18n'
 import { useI18n } from '../../lib/i18n'
-import { getPostMeta } from '../../lib/posts.meta'
+import { getPostMeta, postSeo } from '../../lib/posts.meta'
 import { getWorkCaseMeta } from '../../routes/projects_.$slug'
+import { localizeTitle } from '../../lib/seo'
 
 /**
  * Keeps document title and primary meta tags aligned with the selected UI language.
@@ -30,27 +31,15 @@ function resolveDocumentMeta(pathname: string, lang: Lang, t: T): { title: strin
   const blogMatch = p.match(/^\/blogs\/([^/]+)$/)
   if (blogMatch) {
     const post = getPostMeta(blogMatch[1])
-    if (post) {
-      const title =
-        lang === 'ar' ? `${post.title} | جيد ستوديو` : `${post.title} | Jayed Studio`
-      const description = post.subtitle?.trim() ? post.subtitle : pm.blogUnknown.description
-      return { title, description }
-    }
-    return { title: pm.blogUnknown.title, description: pm.blogUnknown.description }
+    if (!post) return pm.blogUnknown
+    const seo = postSeo(post)
+    return { ...seo, title: localizeTitle(seo.title, lang) }
   }
 
   const workMatch = p.match(/^\/projects\/([^/]+)$/)
   if (workMatch) {
     const m = getWorkCaseMeta(workMatch[1])
-    if (m) {
-      if (lang === 'ar') {
-        return {
-          title: m.title.replace(/\s*\|\s*Jayed Studio\s*$/, ' | جيد ستوديو'),
-          description: m.description,
-        }
-      }
-      return m
-    }
+    if (m) return { title: localizeTitle(m.title, lang), description: m.description }
     return { title: pm.workUnknown.title, description: pm.workUnknown.description }
   }
 
@@ -74,33 +63,6 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   el.setAttribute('content', content)
 }
 
-const SITE_ORIGIN = 'https://jayed.studio'
-
-/** Canonical absolute URL for the current path (matches per-route canonical patterns). */
-function canonicalPageUrl(pathname: string): string {
-  const p = pathname.replace(/\/$/, '') || '/'
-  if (p === '/') return `${SITE_ORIGIN}/`
-  return `${SITE_ORIGIN}${p}`
-}
-
-/**
- * hreflang alternates must target the same logical page path. This site serves EN/AR via a
- * client-side toggle (same URL), so each variant points at the current pathname — not the homepage.
- */
-function upsertHreflangLink(hreflang: string, href: string) {
-  const safeId = `jayed-hreflang-${hreflang.replace(/[^a-z0-9-]/gi, '-')}`
-  let el = document.getElementById(safeId) as HTMLLinkElement | null
-  if (!el) {
-    el = document.createElement('link')
-    el.id = safeId
-    el.rel = 'alternate'
-    el.setAttribute('hreflang', hreflang)
-    el.setAttribute('data-jayed-hreflang', '')
-    document.head.appendChild(el)
-  }
-  el.href = href
-}
-
 export function DocumentMetaSync() {
   const { lang, t } = useI18n()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
@@ -115,11 +77,6 @@ export function DocumentMetaSync() {
     upsertMeta('property', 'og:locale:alternate', lang === 'ar' ? 'en_US' : 'ar_SA')
     upsertMeta('name', 'twitter:title', title)
     upsertMeta('name', 'twitter:description', description)
-
-    const pageUrl = canonicalPageUrl(pathname)
-    upsertHreflangLink('en', pageUrl)
-    upsertHreflangLink('ar', pageUrl)
-    upsertHreflangLink('x-default', pageUrl)
   }, [pathname, lang, t])
 
   return null

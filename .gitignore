@@ -45,5 +45,7 @@ pnpm-debug.log*
 *.sw?
 
 # Misc
+test-results/
+playwright-report/
 todos.json
 *.zip

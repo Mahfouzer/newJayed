@@ -408,7 +408,7 @@ export const translationsAr = {
     moreFromJournal: 'المزيد من المدونة',
   },
   cityPage: {
-    heroHeadline: 'نبني برمجيات تؤدي المهمة.',
+    heroHeadline: 'نبني مواقع وتطبيقات للشركات في {city}.',
     heroSub: 'مواقع وتطبيقات موبايل وتجارة إلكترونية للشركات الصغيرة والمتوسطة في {city} وعبر الخليج.',
     heroTagline: 'نبني ما يهم، ونُسلّم ما يعمل.',
     heroStrong: 'في الوقت. بالميزانية. بلا تعقيدات.',

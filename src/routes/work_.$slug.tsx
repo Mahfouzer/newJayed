@@ -323,13 +323,26 @@ const projects = {
 }
 
 /** Used by {@link DocumentMetaSync} so document title/description can follow UI language. */
-export function getWorkCaseMeta(slug: string): { title: string; description: string } | null {
+export function getWorkCaseMeta(slug: string): { name: string; title: string; description: string } | null {
   const project = projects[slug as keyof typeof projects]
   if (!project) return null
   return {
-    title: `${project.title} | Jayed Studio`,
+    name: project.title,
+    title: SEO_TITLES[slug] ?? `${project.title} | Jayed Studio`,
     description: project.tagline,
   }
+}
+
+/** Search titles from the SEO audit of 2026-12-06 (30-60 characters); descriptions stay the taglines. */
+const SEO_TITLES: Record<string, string> = {
+  'samama': 'Samama: E-commerce Launch Case Study | Jayed Studio',
+  'surra': 'Surra: The App We Advised Against Building | Jayed Studio',
+  'datajolt': 'Datajolt: SQL Dashboard Case Study | Jayed Studio',
+  'electric-kiwi': 'Electric Kiwi: Energy Insight Components | Jayed Studio',
+  'emara-designs': 'Emara Designs: Website, ERP/CRM and App | Jayed Studio',
+  'quran-tutors': 'Quran Tutors: Student-Scholar Platform | Jayed Studio',
+  'skmd-dubai-sports-world': 'SKMD Dubai Sports World: Event Platform | Jayed Studio',
+  'al-khareeta': '3al El Khareeta: Local SEO for Egypt | Jayed Studio',
 }
 
 export const Route = createFileRoute('/work_/$slug')({

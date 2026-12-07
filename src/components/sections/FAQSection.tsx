@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Plus, MessageCircle } from 'lucide-react'
 import { FadeIn } from '../ui/FadeIn'
 import { useI18n } from '../../lib/i18n'
@@ -65,19 +65,14 @@ export function FAQSection() {
                       <Plus size={18} />
                     </motion.span>
                   </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <p className="max-w-2xl pb-7 ps-[calc(13px*2+1.25rem)] text-[16px] leading-relaxed text-[var(--c-body)] md:ps-[calc(13px*2+2rem)]">{faq.a}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  {/* ponytail: answers stay in the DOM so crawlers can read them; grid rows animate the height */}
+                  <div
+                    className={`grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                  >
+                    <div className="overflow-hidden" inert={!isOpen}>
+                      <p className="max-w-2xl pb-7 ps-[calc(13px*2+1.25rem)] text-[16px] leading-relaxed text-[var(--c-body)] md:ps-[calc(13px*2+2rem)]">{faq.a}</p>
+                    </div>
+                  </div>
                 </FadeIn>
               </li>
             )

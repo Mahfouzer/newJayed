@@ -1,0 +1,2248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical SEO Fixes Implementation Plan</title>
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('seo-plan-theme');
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+  })();
+</script>
+<style>
+  :root, html[data-theme="dark"] {
+    --bg: #0d0f14;
+    --bg-2: #12151c;
+    --card: #161a23;
+    --card-2: #1b2030;
+    --border: #262c3b;
+    --text: #e7e9ee;
+    --muted: #9aa3b5;
+    --code-bg: #0a0c11;
+    --code-text: #d7dbe5;
+    --sat: 85%;
+    --lum: 64%;
+    --glow: 0.16;
+    --shadow: 0 10px 30px -12px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #f7f6f3;
+    --bg-2: #efede8;
+    --card: #ffffff;
+    --card-2: #faf9f6;
+    --border: #e2dfd7;
+    --text: #1b1d22;
+    --muted: #5d6270;
+    --code-bg: #f3f1ec;
+    --code-text: #24272e;
+    --sat: 70%;
+    --lum: 40%;
+    --glow: 0.10;
+    --shadow: 0 10px 30px -14px rgba(40,30,10,.18);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent, hsl(24 var(--sat) var(--lum))); }
+  code, pre, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+
+  /* progress */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0;
+    background: linear-gradient(90deg, hsl(24 90% 55%), hsl(330 80% 60%), hsl(210 85% 60%));
+    z-index: 100;
+  }
+
+  /* theme toggle */
+  #theme-toggle {
+    position: fixed; top: 14px; right: 16px; z-index: 90;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 999px; padding: 8px 14px; font: 600 13px/1 inherit; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  #theme-toggle:hover { border-color: hsl(24 var(--sat) var(--lum)); }
+
+  /* hero */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: 88px 24px 56px;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(900px 400px at 10% -10%, hsla(24, 90%, 55%, calc(var(--glow) * 1.8)), transparent 60%),
+      radial-gradient(700px 360px at 95% 10%, hsla(330, 80%, 60%, var(--glow)), transparent 60%),
+      linear-gradient(180deg, var(--bg-2), var(--bg));
+  }
+  .hero-inner { max-width: 1180px; margin: 0 auto; }
+  .eyebrow { font: 600 13px/1 inherit; color: var(--muted); letter-spacing: .02em; margin-bottom: 14px; }
+  .hero h1 {
+    margin: 0 0 14px; font-size: clamp(2.1rem, 4.6vw, 3.5rem); line-height: 1.05;
+    letter-spacing: -0.035em; font-weight: 750; max-width: 22ch;
+  }
+  .hero .lede { font-size: 1.15rem; color: var(--muted); max-width: 62ch; margin: 0 0 22px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    font: 600 12.5px/1 inherit; padding: 7px 11px; border-radius: 999px;
+    border: 1px solid var(--border); background: color-mix(in srgb, var(--card) 80%, transparent);
+    color: var(--text);
+  }
+  .pill.hot { border-color: hsl(24 var(--sat) var(--lum)); color: hsl(24 var(--sat) var(--lum)); }
+
+  /* tldr */
+  .tldr-wrap { max-width: 1180px; margin: -28px auto 0; padding: 0 24px; position: relative; z-index: 2; }
+  .tldr {
+    border: 1px solid hsl(24 var(--sat) var(--lum));
+    border-left: 6px solid hsl(24 var(--sat) var(--lum));
+    border-radius: 16px;
+    background: linear-gradient(135deg, hsla(24, 90%, 55%, calc(var(--glow) * 1.2)), var(--card) 55%);
+    padding: 20px 24px; box-shadow: var(--shadow);
+  }
+  .tldr h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: hsl(24 var(--sat) var(--lum)); }
+  .tldr ol { margin: 0; padding-left: 1.2em; }
+  .tldr li { margin: 4px 0; max-width: 95ch; font-weight: 500; }
+
+  /* layout */
+  .layout {
+    max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px;
+    display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px;
+  }
+  nav.toc {
+    position: sticky; top: 24px; align-self: start;
+    max-height: calc(100vh - 48px); overflow: auto;
+    border: 1px solid var(--border); border-radius: 14px; background: var(--card);
+    padding: 14px 10px;
+  }
+  nav.toc h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 2px 10px 10px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 10px; border-radius: 8px; font-size: 13.5px; line-height: 1.3;
+    color: var(--muted); text-decoration: none;
+  }
+  nav.toc a .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--accent); opacity: .55; }
+  nav.toc a:hover { color: var(--text); background: var(--card-2); }
+  nav.toc a.active { color: var(--text); background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; }
+  nav.toc a.active .dot { opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+
+  main { min-width: 0; }
+  section {
+    --accent: hsl(var(--h, 24) var(--sat) var(--lum));
+    margin: 0 0 40px;
+    scroll-margin-top: 20px;
+  }
+  section > h2, section summary h2 {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: clamp(1.4rem, 2.4vw, 1.85rem); letter-spacing: -0.025em; line-height: 1.15;
+    margin: 0 0 16px; font-weight: 720;
+  }
+  .h-dot { width: 12px; height: 12px; border-radius: 4px; background: var(--accent); box-shadow: 0 0 18px var(--accent); flex: none; }
+  .task-no {
+    font: 700 12px/1 inherit; color: var(--accent); border: 1px solid var(--accent);
+    padding: 5px 8px; border-radius: 999px; letter-spacing: .02em;
+  }
+  h3 { font-size: 1.08rem; letter-spacing: -0.01em; margin: 26px 0 10px; }
+  p, li { max-width: 70ch; }
+  p { margin: 0 0 12px; }
+
+  details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after {
+    content: "−"; font: 600 18px/1 inherit; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 8px; width: 28px; height: 28px;
+    display: grid; place-items: center; flex: none; margin-bottom: 16px;
+  }
+  details.fold:not([open]) > summary::after { content: "+"; }
+  details.fold:not([open]) > summary h2 { margin-bottom: 16px; }
+
+  /* cards */
+  .card {
+    position: relative;
+    border: 1px solid var(--border); border-radius: 16px; background: var(--card);
+    background-image: radial-gradient(600px 160px at 0% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
+    padding: 20px 22px; margin: 0 0 16px;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); box-shadow: var(--shadow); }
+  .accent-card { border-left: 4px solid var(--accent); }
+  .warn {
+    --accent: hsl(0 var(--sat) var(--lum));
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+    border-left: 5px solid var(--accent);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent), var(--card) 60%);
+  }
+  .note {
+    border-left: 4px solid var(--accent); padding: 12px 16px; margin: 12px 0;
+    background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 0 12px 12px 0;
+  }
+  .note p:last-child { margin: 0; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .grid-2 .card { margin: 0; }
+  .card h3:first-child, .card h4:first-child { margin-top: 0; }
+  .card h4 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+  .card ul { margin: 0; padding-left: 1.15em; }
+  .card ul li { margin: 4px 0; }
+
+  /* kpi */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 22px; }
+  .kpi {
+    --accent: hsl(var(--h) var(--sat) var(--lum));
+    border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, var(--card)), var(--card));
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .kpi:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .kpi .v { font-size: 1.9rem; font-weight: 760; letter-spacing: -0.03em; line-height: 1.05; color: var(--accent); }
+  .kpi .l { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+
+  /* chips */
+  .chip {
+    --accent: hsl(var(--ch, 24) var(--sat) var(--lum));
+    display: inline-flex; align-items: center; gap: 6px;
+    font: 600 11.5px/1 inherit; padding: 5px 9px; border-radius: 999px;
+    color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    white-space: nowrap;
+  }
+  .c-create { --ch: 140; } .c-modify { --ch: 210; } .c-rewrite { --ch: 280; } .c-replace { --ch: 40; } .c-delete { --ch: 0; }
+  .c-testing { --ch: 190; } .c-head { --ch: 24; } .c-schema { --ch: 280; } .c-content { --ch: 340; }
+  .c-perf { --ch: 60; } .c-a11y { --ch: 210; } .c-build { --ch: 100; } .c-hosting { --ch: 230; }
+  .c-vitest { --ch: 160; } .c-e2e { --ch: 300; } .c-curl { --ch: 30; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .filters button {
+    font: 600 12.5px/1 inherit; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  }
+  .filters button:hover { color: var(--text); }
+  .filters button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+  .is-hidden { display: none !important; }
+
+  .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .task-card {
+    --accent: hsl(var(--h) var(--sat) var(--lum));
+    border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 14px;
+    background: var(--card); padding: 14px 16px; text-decoration: none; color: inherit; display: block;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .task-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow); }
+  .task-card .n { font: 700 12px/1 inherit; color: var(--accent); }
+  .task-card .t { font-weight: 650; margin: 6px 0 10px; letter-spacing: -0.01em; line-height: 1.3; }
+  .task-card .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .task-card .commit { margin-top: 10px; font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+
+  /* tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--card); margin: 0 0 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--card-2); }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+  /* code */
+  :not(pre) > code {
+    font-size: .86em; padding: 2px 6px; border-radius: 6px;
+    background: var(--code-bg); border: 1px solid var(--border); color: var(--code-text);
+    overflow-wrap: anywhere;
+  }
+  code.copy { cursor: copy; position: relative; }
+  code.copy:hover { border-color: var(--accent, hsl(24 var(--sat) var(--lum))); }
+  code.copy.copied::after {
+    content: "copied"; position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+    font: 600 11px/1 ui-sans-serif, system-ui, sans-serif; padding: 5px 7px; border-radius: 6px;
+    background: var(--text); color: var(--bg); white-space: nowrap; pointer-events: none;
+  }
+  pre.code {
+    margin: 10px 0 16px; padding: 14px 16px; border-radius: 12px;
+    background: var(--code-bg); border: 1px solid var(--border); color: var(--code-text);
+    font-size: 13px; line-height: 1.55; overflow-x: auto; tab-size: 2;
+    position: relative;
+  }
+  pre.code[data-lang]::before {
+    content: attr(data-lang); position: absolute; top: 8px; right: 10px;
+    font: 600 10.5px/1 ui-sans-serif, system-ui, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .08em;
+  }
+
+  /* steps */
+  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: none; }
+  ol.steps > li {
+    max-width: none; position: relative;
+    border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px;
+    background: var(--card); padding: 14px 16px 6px 46px; margin: 0 0 12px;
+    transition: border-color .2s ease, transform .2s ease;
+  }
+  ol.steps > li:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+  ol.steps > li > input[type="checkbox"] {
+    position: absolute; left: 16px; top: 17px; width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer;
+  }
+  ol.steps > li.done { opacity: .62; }
+  ol.steps > li > p, ol.steps > li > ul { max-width: 70ch; }
+  ol.steps ul { padding-left: 1.15em; margin: 4px 0 10px; }
+  ol.steps ul li { margin: 3px 0; }
+  .files { margin: 0 0 16px; }
+  .files ul { margin: 0; padding-left: 1.15em; }
+
+  /* mermaid */
+  .diagram {
+    border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin: 10px 0 20px;
+    background: radial-gradient(500px 200px at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--card);
+    overflow-x: auto;
+  }
+  .diagram figcaption { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; font-weight: 600; letter-spacing: .02em; }
+  pre.mermaid { margin: 0; background: transparent; text-align: center; font-size: 14px; }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 24px; text-align: center; color: var(--muted); font-size: 13px;
+  }
+
+  /* reveal */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.16,1,.3,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .reveal.in { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .card, .kpi, .task-card { transition: none !important; }
+    .card:hover, .kpi:hover, .task-card:hover { transform: none; }
+  }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; max-height: 300px; }
+  }
+
+  @media print {
+    :root, html[data-theme="dark"], html[data-theme="light"] {
+      --bg: #fff; --bg-2: #fff; --card: #fff; --card-2: #f6f6f6; --border: #ccc;
+      --text: #111; --muted: #444; --code-bg: #f5f5f5; --code-text: #111; --sat: 70%; --lum: 38%; --shadow: none;
+      color-scheme: light;
+    }
+    body { background: #fff; color: #111; font-size: 11pt; }
+    #progress, #theme-toggle, nav.toc, .filters, details.fold > summary::after { display: none !important; }
+    .layout { display: block; padding: 0 12px; max-width: none; }
+    .hero { padding: 24px 12px; background: none; }
+    .tldr-wrap { margin: 12px 0; padding: 0 12px; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .card, .kpi, .task-card, ol.steps > li, .diagram, .table-wrap, pre.code { break-inside: avoid; box-shadow: none !important; transform: none !important; }
+    pre.code { white-space: pre-wrap; overflow: visible; word-break: break-word; }
+    .diagram, .table-wrap { overflow: visible; }
+    .diagram svg { max-width: 100% !important; height: auto; }
+    .is-hidden { display: block !important; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<button id="theme-toggle" type="button" aria-label="Toggle light and dark theme">◐ Theme</button>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Implementation plan · claude-seo audit of 2026-12-06</div>
+    <h1>Technical SEO Fixes Implementation Plan</h1>
+    <p class="lede">Fix the code and hosting findings from the claude-seo audit of 2026-12-06, which scored 54/100, one test-first task at a time.</p>
+    <div class="pills">
+      <span class="pill hot">Audit score 54/100</span>
+      <span class="pill">TanStack Start</span>
+      <span class="pill">React 19</span>
+      <span class="pill">Vite 7 · prerendered</span>
+      <span class="pill">Vitest 3.2</span>
+      <span class="pill">jsdom 28.1</span>
+      <span class="pill">Playwright 1.59</span>
+      <span class="pill">Hostinger LiteSpeed</span>
+      <span class="pill">.htaccess</span>
+      <span class="pill">JSON-LD schema</span>
+      <span class="pill">16 tasks</span>
+    </div>
+  </div>
+</header>
+
+<div class="tldr-wrap reveal">
+  <aside class="tldr" aria-label="TL;DR">
+    <h2>TL;DR</h2>
+    <ol>
+      <li>16 test-first tasks fix the 2026-12-06 audit (54/100): items 2, 3, 5–12 and 23, plus removing hreflang and making the FAQ indexable.</li>
+      <li>Tests check the prerendered <code>dist/client</code> with jsdom, or run Playwright against <code>pnpm dev</code>. Head tags come from one <code>seoHead()</code> helper and one <code>pageMeta</code> source.</li>
+      <li>The fixes cover head and OG tags, real PNG share images, schema, audited titles, accessibility, image loading, the sitemap and <code>.htaccess</code>.</li>
+      <li>Don't deploy until Plan 2 (the quote-form backend) lands. After that deploy, run <code>scripts/check-hosting.sh</code>.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#overview" style="--accent:hsl(24 var(--sat) var(--lum))"><span class="dot"></span>Overview</a></li>
+      <li><a href="#conventions" style="--accent:hsl(200 var(--sat) var(--lum))"><span class="dot"></span>Conventions</a></li>
+      <li><a href="#file-map" style="--accent:hsl(260 var(--sat) var(--lum))"><span class="dot"></span>File map</a></li>
+      <li><a href="#task-index" style="--accent:hsl(330 var(--sat) var(--lum))"><span class="dot"></span>Task index</a></li>
+      <li><a href="#task-1" style="--accent:hsl(190 var(--sat) var(--lum))"><span class="dot"></span>1 · Build-output test harness</a></li>
+      <li><a href="#task-2" style="--accent:hsl(150 var(--sat) var(--lum))"><span class="dot"></span>2 · lang and dir on the server</a></li>
+      <li><a href="#task-3" style="--accent:hsl(24 var(--sat) var(--lum))"><span class="dot"></span>3 · One head-tag helper</a></li>
+      <li><a href="#task-4" style="--accent:hsl(40 var(--sat) var(--lum))"><span class="dot"></span>4 · Real share images</a></li>
+      <li><a href="#task-5" style="--accent:hsl(280 var(--sat) var(--lum))"><span class="dot"></span>5 · Organization schema</a></li>
+      <li><a href="#task-6" style="--accent:hsl(300 var(--sat) var(--lum))"><span class="dot"></span>6 · ISO 8601 post dates</a></li>
+      <li><a href="#task-7" style="--accent:hsl(320 var(--sat) var(--lum))"><span class="dot"></span>7 · City schema</a></li>
+      <li><a href="#task-8" style="--accent:hsl(260 var(--sat) var(--lum))"><span class="dot"></span>8 · Breadcrumb schema</a></li>
+      <li><a href="#task-9" style="--accent:hsl(350 var(--sat) var(--lum))"><span class="dot"></span>9 · Audited titles &amp; descriptions</a></li>
+      <li><a href="#task-10" style="--accent:hsl(10 var(--sat) var(--lum))"><span class="dot"></span>10 · City headlines</a></li>
+      <li><a href="#task-11" style="--accent:hsl(170 var(--sat) var(--lum))"><span class="dot"></span>11 · Remove client hreflang</a></li>
+      <li><a href="#task-12" style="--accent:hsl(120 var(--sat) var(--lum))"><span class="dot"></span>12 · Indexable FAQ answers</a></li>
+      <li><a href="#task-13" style="--accent:hsl(60 var(--sat) var(--lum))"><span class="dot"></span>13 · Image loading</a></li>
+      <li><a href="#task-14" style="--accent:hsl(210 var(--sat) var(--lum))"><span class="dot"></span>14 · Quote form a11y</a></li>
+      <li><a href="#task-15" style="--accent:hsl(90 var(--sat) var(--lum))"><span class="dot"></span>15 · Build-time sitemap</a></li>
+      <li><a href="#task-16" style="--accent:hsl(230 var(--sat) var(--lum))"><span class="dot"></span>16 · Hosting rules</a></li>
+      <li><a href="#after" style="--accent:hsl(195 var(--sat) var(--lum))"><span class="dot"></span>After this plan</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+<!-- ================= OVERVIEW ================= -->
+<section id="overview" style="--h:24">
+  <h2 class="reveal"><span class="h-dot"></span>Overview</h2>
+
+  <div class="kpis reveal">
+    <div class="kpi" style="--h:0"><div class="v">54/100</div><div class="l">claude-seo audit score, 2026-12-06</div></div>
+    <div class="kpi" style="--h:24"><div class="v">16</div><div class="l">tasks in this plan</div></div>
+    <div class="kpi" style="--h:190"><div class="v">48</div><div class="l">prerendered pages on 2026-12-06</div></div>
+    <div class="kpi" style="--h:280"><div class="v">29</div><div class="l">blog posts</div></div>
+    <div class="kpi" style="--h:340"><div class="v">34</div><div class="l">audited title/description rows</div></div>
+    <div class="kpi" style="--h:90"><div class="v">38 → 48</div><div class="l">sitemap URLs, stale vs generated</div></div>
+    <div class="kpi" style="--h:60"><div class="v">12 → ≤3</div><div class="l">image preloads on the home page</div></div>
+  </div>
+
+  <div class="card accent-card reveal">
+    <h4>For agentic workers</h4>
+    <p><strong>REQUIRED SUB-SKILL:</strong> Use <code>superpowers:subagent-driven-development</code> (recommended) or <code>superpowers:executing-plans</code> to implement this plan task-by-task. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p>
+  </div>
+
+  <div class="card accent-card reveal">
+    <h4>Goal</h4>
+    <p>Fix the code and hosting findings from the claude-seo audit of 2026-12-06, which scored 54/100. These are action-plan items 2, 3, 5-12 and 23, plus the removal of the client-side hreflang and making the FAQ answers indexable.</p>
+  </div>
+
+  <div class="grid-2 reveal">
+    <div class="card">
+      <h4>Architecture</h4>
+      <ul>
+        <li>Every check runs against the prerendered build in <code>dist/client/**/index.html</code>, which is what actually ships. The tests parse those pages with jsdom, which is already installed.</li>
+        <li>Head tags come from one helper, <code>seoHead()</code> in <code>src/lib/seo.ts</code>.</li>
+        <li>Page titles and descriptions live in one place, <code>translations.en.pageMeta</code> in <code>src/lib/i18n.tsx</code>. Both the static <code>head()</code> and the client-side <code>DocumentMetaSync</code> read from there, so the two can't disagree.</li>
+        <li>Behaviour that only exists after hydration (hreflang, the quote form steps) is tested with Playwright against <code>pnpm dev</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Tech stack</h4>
+      <ul>
+        <li>TanStack Start (React 19) with Vite 7, prerendered.</li>
+        <li>Vitest 3.2 with jsdom 28.1, and Playwright 1.59.</li>
+        <li>Hosting is Hostinger LiteSpeed using <code>.htaccess</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card warn reveal" style="margin-top:16px">
+    <h4>Before you deploy</h4>
+    <p>The quote form calls <code>createServerFn</code>, and static Hostinger has no server for it. <strong>Do not deploy this build until Plan 2 (the quote-form backend) lands.</strong> Task 16's post-deploy check runs after that deploy.</p>
+  </div>
+
+  <figure class="diagram reveal">
+    <figcaption>Where SEO data comes from, and how it's tested</figcaption>
+    <pre class="mermaid">
+flowchart LR
+  PM["translations.en.pageMeta<br/>src/lib/i18n.tsx"] --> SH["seoHead()<br/>src/lib/seo.ts"]
+  PM --> DMS["DocumentMetaSync<br/>client, after hydration"]
+  SH --> HEAD["route head()"]
+  HEAD --> DIST["dist/client/**/index.html<br/>prerendered build"]
+  DIST --> JS["tests/seo with jsdom<br/>pnpm test:seo"]
+  DMS --> DEV["pnpm dev :3000"]
+  DEV --> PW["Playwright e2e<br/>pnpm test:e2e"]
+    </pre>
+  </figure>
+
+  <figure class="diagram reveal">
+    <figcaption>The cycle every task follows</figcaption>
+    <pre class="mermaid">
+flowchart LR
+  A["Add the failing test"] --> B["Run it and see it fail"]
+  B --> C["Fix"]
+  C --> D["Run it and see it pass"]
+  D --> E["Commit, staging files by name"]
+  E --> F(["Next task"])
+    </pre>
+  </figure>
+</section>
+
+<!-- ================= CONVENTIONS ================= -->
+<section id="conventions" style="--h:200">
+  <h2 class="reveal"><span class="h-dot"></span>Conventions</h2>
+  <div class="grid-2 reveal">
+    <div class="card accent-card">
+      <h4><code>pnpm test:seo</code></h4>
+      <p>Builds the site, then runs <code>tests/seo</code>. Run it for every build-output test.</p>
+    </div>
+    <div class="card accent-card">
+      <h4>e2e tests</h4>
+      <p>Start <code>pnpm dev</code> (port 3000) in another terminal, then run <code>PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm test:e2e &lt;spec&gt;</code>. If Playwright reports a missing browser, run <code>pnpm exec playwright install chromium</code>.</p>
+    </div>
+    <div class="card accent-card">
+      <h4>Commits</h4>
+      <p>Lowercase <code>type: summary</code>, no scope and no AI attribution lines. Stage files by name; never use <code>git add .</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FILE MAP ================= -->
+<section id="file-map" style="--h:260">
+  <details class="fold" open>
+    <summary><h2><span class="h-dot"></span>File map</h2></summary>
+    <div class="filters reveal" data-filter-group data-target="#file-map tbody tr" role="group" aria-label="Filter files by change type">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="create" aria-pressed="false">Create</button>
+      <button type="button" data-filter="modify" aria-pressed="false">Modify</button>
+      <button type="button" data-filter="rewrite" aria-pressed="false">Rewrite</button>
+      <button type="button" data-filter="replace" aria-pressed="false">Replace</button>
+      <button type="button" data-filter="delete" aria-pressed="false">Delete</button>
+    </div>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr><th>File</th><th>Change</th><th>Responsibility</th></tr></thead>
+        <tbody>
+          <tr data-cat="create"><td><code>vitest.config.ts</code></td><td><span class="chip c-create">create</span></td><td>Test-only config, kept separate from the Start and devtools plugins</td></tr>
+          <tr data-cat="create"><td><code>tests/seo/dist.ts</code></td><td><span class="chip c-create">create</span></td><td>Helpers: <code>DIST</code>, <code>builtPaths()</code>, <code>page()</code>, <code>jsonLd()</code>, <code>meta()</code></td></tr>
+          <tr data-cat="create"><td><code>tests/seo/build-output.test.ts</code></td><td><span class="chip c-create">create</span></td><td>All SEO assertions against <code>dist/client</code></td></tr>
+          <tr data-cat="create"><td><code>e2e/head-tags.spec.ts</code></td><td><span class="chip c-create">create</span></td><td>No client-side hreflang</td></tr>
+          <tr data-cat="create"><td><code>e2e/quote-form-a11y.spec.ts</code></td><td><span class="chip c-create">create</span></td><td>Quote form step groups and field names</td></tr>
+          <tr data-cat="modify"><td><code>package.json</code></td><td><span class="chip c-modify">modify</span></td><td><code>test</code> skips <code>tests/seo</code>; add <code>test:seo</code>; <code>build</code> runs the sitemap script</td></tr>
+          <tr data-cat="create"><td><code>src/lib/seo.ts</code></td><td><span class="chip c-create">create</span></td><td><code>SITE_URL</code>, <code>DEFAULT_SHARE_IMAGE</code>, <code>ORG_ID</code>, <code>seoHead()</code></td></tr>
+          <tr data-cat="modify"><td><code>src/routes/*.tsx</code>, <code>src/routes/cities/*.tsx</code></td><td><span class="chip c-modify">modify</span></td><td><code>head: () =&gt; seoHead({...})</code></td></tr>
+          <tr data-cat="modify"><td><code>src/routes/__root.tsx</code></td><td><span class="chip c-modify">modify</span></td><td><code>&lt;html lang dir&gt;</code>; site-wide meta only</td></tr>
+          <tr data-cat="modify"><td><code>src/lib/posts.meta.ts</code></td><td><span class="chip c-modify">modify</span></td><td><code>postSeo()</code> with the audited overrides; <code>isoMonth()</code></td></tr>
+          <tr data-cat="modify"><td><code>src/routes/work_.$slug.tsx</code></td><td><span class="chip c-modify">modify</span></td><td><code>getWorkCaseMeta()</code> returns <code>name</code> and the audited titles</td></tr>
+          <tr data-cat="modify"><td><code>src/lib/i18n.tsx</code>, <code>src/lib/translations.ar.ts</code></td><td><span class="chip c-modify">modify</span></td><td>EN <code>pageMeta</code> values; city headline with <code>{city}</code></td></tr>
+          <tr data-cat="rewrite"><td><code>src/components/seo/OrganizationSchema.tsx</code></td><td><span class="chip c-rewrite">rewrite</span></td><td><code>@id</code>, logo512, verified <code>sameAs</code>, no rating</td></tr>
+          <tr data-cat="rewrite"><td><code>src/components/seo/ArticleSchema.tsx</code></td><td><span class="chip c-rewrite">rewrite</span></td><td>ISO date, <code>@id</code> author and publisher, PNG image</td></tr>
+          <tr data-cat="create"><td><code>src/components/seo/CitySchema.tsx</code></td><td><span class="chip c-create">create</span> <span class="chip c-replace">replaces LocalBusinessSchema.tsx</span></td><td>Service for the Gulf cities, ProfessionalService for Cairo</td></tr>
+          <tr data-cat="create"><td><code>src/components/seo/BreadcrumbSchema.tsx</code></td><td><span class="chip c-create">create</span></td><td>BreadcrumbList</td></tr>
+          <tr data-cat="modify"><td><code>src/components/seo/DocumentMetaSync.tsx</code></td><td><span class="chip c-modify">modify</span></td><td>Uses <code>postSeo</code>; hreflang removed</td></tr>
+          <tr data-cat="modify"><td><code>src/components/sections/FAQSection.tsx</code></td><td><span class="chip c-modify">modify</span></td><td>Answers always in the DOM</td></tr>
+          <tr data-cat="modify"><td><code>src/components/sections/Work.tsx</code>, <code>Testimonials.tsx</code>, <code>src/routes/work.tsx</code></td><td><span class="chip c-modify">modify</span></td><td>Image loading</td></tr>
+          <tr data-cat="modify"><td><code>src/components/forms/QuoteForm.tsx</code></td><td><span class="chip c-modify">modify</span></td><td>Labels, autofill, step groups, live regions</td></tr>
+          <tr data-cat="create"><td><code>scripts/og-images.mjs</code></td><td><span class="chip c-create">create</span></td><td>Renders the 1200x630 share images into <code>public/og/</code></td></tr>
+          <tr data-cat="create"><td><code>scripts/sitemap.mjs</code></td><td><span class="chip c-create">create</span></td><td>Writes <code>dist/client/sitemap.xml</code> from the built canonicals</td></tr>
+          <tr data-cat="create"><td><code>scripts/check-hosting.sh</code></td><td><span class="chip c-create">create</span></td><td>Post-deploy curl checks</td></tr>
+          <tr data-cat="replace"><td><code>public/.htaccess</code></td><td><span class="chip c-replace">replace</span></td><td>Real 404s, slashless URLs, www to apex, legacy 301s, headers</td></tr>
+          <tr data-cat="create"><td><code>public/og/</code></td><td><span class="chip c-create">create (generated)</span></td><td>Share images</td></tr>
+          <tr data-cat="delete"><td><code>public/icon.png</code>, <code>public/images/blog/*.svg</code>, <code>public/sitemap.xml</code></td><td><span class="chip c-delete">delete</span></td><td>An HTML file named .png, unusable SVG share images, and a stale sitemap</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<!-- ================= TASK INDEX ================= -->
+<section id="task-index" style="--h:330">
+  <h2 class="reveal"><span class="h-dot"></span>Task index</h2>
+  <p class="reveal">All 16 tasks, tagged by area and by how each one is tested. Use the chips to filter.</p>
+  <div class="filters reveal" data-filter-group data-target="#task-index .task-card" role="group" aria-label="Filter tasks by category">
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-filter="testing" aria-pressed="false">Testing</button>
+    <button type="button" data-filter="head" aria-pressed="false">Head tags</button>
+    <button type="button" data-filter="schema" aria-pressed="false">Schema</button>
+    <button type="button" data-filter="content" aria-pressed="false">Content</button>
+    <button type="button" data-filter="perf" aria-pressed="false">Performance</button>
+    <button type="button" data-filter="a11y" aria-pressed="false">Accessibility</button>
+    <button type="button" data-filter="build" aria-pressed="false">Build</button>
+    <button type="button" data-filter="hosting" aria-pressed="false">Hosting</button>
+    <button type="button" data-filter="vitest" aria-pressed="false">Build-output test</button>
+    <button type="button" data-filter="e2e" aria-pressed="false">e2e test</button>
+  </div>
+  <div class="task-grid">
+    <a class="task-card reveal" href="#task-1" style="--h:190" data-cat="testing vitest"><div class="n">TASK 1</div><div class="t">Build-output test harness</div><div class="chips"><span class="chip c-testing">testing</span><span class="chip c-vitest">build output</span></div><div class="commit">test: check SEO tags in the prerendered build</div></a>
+    <a class="task-card reveal" href="#task-2" style="--h:150" data-cat="head vitest"><div class="n">TASK 2</div><div class="t">Render lang and dir on the server</div><div class="chips"><span class="chip c-head">head</span><span class="chip c-vitest">build output</span></div><div class="commit">fix: render lang and dir on the html element</div></a>
+    <a class="task-card reveal" href="#task-3" style="--h:24" data-cat="head vitest"><div class="n">TASK 3</div><div class="t">One helper for every page's head tags</div><div class="chips"><span class="chip c-head">head</span><span class="chip c-vitest">build output</span></div><div class="commit">refactor: build every page's head tags from one helper</div></a>
+    <a class="task-card reveal" href="#task-4" style="--h:40" data-cat="head vitest"><div class="n">TASK 4</div><div class="t">Real share images</div><div class="chips"><span class="chip c-head">head</span><span class="chip c-vitest">build output</span></div><div class="commit">feat: real 1200x630 share images for pages and posts</div></a>
+    <a class="task-card reveal" href="#task-5" style="--h:280" data-cat="schema vitest"><div class="n">TASK 5</div><div class="t">Organization schema</div><div class="chips"><span class="chip c-schema">schema</span><span class="chip c-vitest">build output</span></div><div class="commit">fix: organization schema with a real logo and verified profiles only</div></a>
+    <a class="task-card reveal" href="#task-6" style="--h:300" data-cat="schema vitest"><div class="n">TASK 6</div><div class="t">ISO 8601 post dates</div><div class="chips"><span class="chip c-schema">schema</span><span class="chip c-vitest">build output</span></div><div class="commit">fix: ISO 8601 post dates in the schema and article meta</div></a>
+    <a class="task-card reveal" href="#task-7" style="--h:320" data-cat="schema vitest"><div class="n">TASK 7</div><div class="t">City schema</div><div class="chips"><span class="chip c-schema">schema</span><span class="chip c-vitest">build output</span></div><div class="commit">fix: describe city pages as a service, not a local business</div></a>
+    <a class="task-card reveal" href="#task-8" style="--h:260" data-cat="schema vitest"><div class="n">TASK 8</div><div class="t">Breadcrumb schema on case studies and posts</div><div class="chips"><span class="chip c-schema">schema</span><span class="chip c-vitest">build output</span></div><div class="commit">feat: breadcrumb schema on case studies and posts</div></a>
+    <a class="task-card reveal" href="#task-9" style="--h:350" data-cat="content vitest"><div class="n">TASK 9</div><div class="t">Apply the audited titles and descriptions</div><div class="chips"><span class="chip c-content">content</span><span class="chip c-vitest">build output</span></div><div class="commit">feat: apply the audited titles and descriptions</div></a>
+    <a class="task-card reveal" href="#task-10" style="--h:10" data-cat="content vitest"><div class="n">TASK 10</div><div class="t">Five distinct city headlines</div><div class="chips"><span class="chip c-content">content</span><span class="chip c-vitest">build output</span></div><div class="commit">fix: give each city page its own headline</div></a>
+    <a class="task-card reveal" href="#task-11" style="--h:170" data-cat="head e2e"><div class="n">TASK 11</div><div class="t">Remove the client-side hreflang</div><div class="chips"><span class="chip c-head">head</span><span class="chip c-e2e">e2e</span></div><div class="commit">fix: drop client-side hreflang until Arabic pages have URLs</div></a>
+    <a class="task-card reveal" href="#task-12" style="--h:120" data-cat="content vitest"><div class="n">TASK 12</div><div class="t">Make the FAQ answers indexable</div><div class="chips"><span class="chip c-content">content</span><span class="chip c-vitest">build output</span></div><div class="commit">fix: keep every FAQ answer in the page so crawlers can read it</div></a>
+    <a class="task-card reveal" href="#task-13" style="--h:60" data-cat="perf vitest"><div class="n">TASK 13</div><div class="t">Image loading</div><div class="chips"><span class="chip c-perf">perf</span><span class="chip c-vitest">build output</span></div><div class="commit">perf: lazy-load images below the fold and load the first project card first</div></a>
+    <a class="task-card reveal" href="#task-14" style="--h:210" data-cat="a11y e2e"><div class="n">TASK 14</div><div class="t">Quote form accessibility</div><div class="chips"><span class="chip c-a11y">a11y</span><span class="chip c-e2e">e2e</span></div><div class="commit">fix: label, autofill and announce the quote form steps</div></a>
+    <a class="task-card reveal" href="#task-15" style="--h:90" data-cat="build vitest"><div class="n">TASK 15</div><div class="t">Generate the sitemap at build time</div><div class="chips"><span class="chip c-build">build</span><span class="chip c-vitest">build output</span></div><div class="commit">build: generate sitemap.xml from the prerendered pages</div></a>
+    <a class="task-card reveal" href="#task-16" style="--h:230" data-cat="hosting"><div class="n">TASK 16</div><div class="t">Hosting rules</div><div class="chips"><span class="chip c-hosting">hosting</span><span class="chip c-curl">curl check</span></div><div class="commit">fix: real 404s, slashless canonical URLs and www redirect in .htaccess</div></a>
+  </div>
+</section>
+
+<!-- ================= TASK 1 ================= -->
+<section id="task-1" style="--h:190">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 1</span>Build-output test harness</h2></summary>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-create">create</span> <code>vitest.config.ts</code>, <code>tests/seo/dist.ts</code>, <code>tests/seo/build-output.test.ts</code></li>
+        <li><span class="chip c-modify">modify</span> <code>package.json</code> (scripts)</li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Create <code>vitest.config.ts</code></strong></p>
+<pre class="code" data-lang="ts"><code>import { defineConfig } from 'vitest/config'
+
+// ponytail: tests need none of the app's Vite plugins (Start, devtools, Tailwind), so they get their own config
+export default defineConfig({
+  // some SEO tests parse all 48 built pages with jsdom, which takes longer than the 5s default
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 30_000 },
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Create <code>tests/seo/dist.ts</code></strong></p>
+<pre class="code" data-lang="ts"><code>import { readFileSync, readdirSync } from 'node:fs'
+import { join, sep } from 'node:path'
+import { JSDOM } from 'jsdom'
+
+export const DIST = join(process.cwd(), 'dist/client')
+
+/** URL path of every prerendered page: '/', '/about', '/projects/samama', ... */
+export function builtPaths(): string[] {
+  return (readdirSync(DIST, { recursive: true }) as string[])
+    .filter((f) => f === 'index.html' || f.endsWith(`${sep}index.html`))
+    .map((f) => '/' + f.split(sep).slice(0, -1).join('/'))
+    .sort()
+}
+
+export function page(path: string): Document {
+  return new JSDOM(readFileSync(join(DIST, path, 'index.html'), 'utf8')).window.document
+}
+
+export function jsonLd(doc: Document): Record&lt;string, any&gt;[] {
+  return [...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) =&gt; JSON.parse(s.textContent ?? ''))
+}
+
+export function meta(doc: Document, key: string): string | null {
+  return doc.querySelector(`meta[name="${key}"], meta[property="${key}"]`)?.getAttribute('content') ?? null
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Create <code>tests/seo/build-output.test.ts</code> with the baseline checks.</strong> These pass today and guard against regressions.</p>
+<pre class="code" data-lang="ts"><code>import { describe, expect, it } from 'vitest'
+import { builtPaths, page } from './dist'
+
+const paths = builtPaths()
+
+describe('every prerendered page', () =&gt; {
+  it('covers the whole site (48 pages on 2026-12-06)', () =&gt; {
+    expect(paths.length).toBeGreaterThanOrEqual(48)
+  })
+
+  it.each(paths)('%s has one h1, one canonical and a title', (p) =&gt; {
+    const doc = page(p)
+    expect(doc.querySelectorAll('h1').length).toBe(1)
+    expect(doc.querySelectorAll('link[rel="canonical"]').length).toBe(1)
+    expect(doc.title.length).toBeGreaterThan(0)
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Update the scripts in <code>package.json</code></strong></p>
+<pre class="code" data-lang="json"><code>"test": "vitest run --exclude 'tests/seo/**' --passWithNoTests",
+"test:seo": "pnpm build &amp;&amp; vitest run tests/seo",</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Run the tests</strong></p>
+        <p>Run <code>pnpm test:seo</code>. Expected: the build succeeds, then 49 tests pass. Then run <code>pnpm test</code>. Expected: "No test files found", exit code 0.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add vitest.config.ts tests/seo/dist.ts tests/seo/build-output.test.ts package.json
+git commit -m "test: check SEO tags in the prerendered build"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 2 ================= -->
+<section id="task-2" style="--h:150">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 2</span>Render <code>lang</code> and <code>dir</code> on the server</h2></summary>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-modify">modify</span> <code>src/routes/__root.tsx:187</code></li>
+        <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test</strong> inside <code>describe('every prerendered page')</code>:</p>
+<pre class="code" data-lang="ts"><code>  it.each(paths)('%s declares lang="en" dir="ltr" in the static HTML', (p) =&gt; {
+    const html = page(p).documentElement
+    expect([html.getAttribute('lang'), html.getAttribute('dir')]).toEqual(['en', 'ltr'])
+  })</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected: 48 failures, each <code>expected [ null, null ] to deeply equal [ 'en', 'ltr' ]</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Fix.</strong> In <code>RootDocument</code>, replace <code>&lt;html suppressHydrationWarning&gt;</code> with:</p>
+<pre class="code" data-lang="tsx"><code>    &lt;html lang="en" dir="ltr" suppressHydrationWarning&gt;</code></pre>
+        <p>Arabic users still get <code>ar</code>/<code>rtl</code>, set by <code>ANTI_FLASH_SCRIPT</code> and by <code>applyLang</code> (<code>src/lib/i18n.tsx:595</code>). React never re-applies a prop that stays the same, so the toggle keeps working.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass. Then check by hand: in <code>pnpm dev</code>, switch to Arabic and confirm that <code>&lt;html&gt;</code> shows <code>lang="ar" dir="rtl"</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/routes/__root.tsx tests/seo/build-output.test.ts
+git commit -m "fix: render lang and dir on the html element"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 3 ================= -->
+<section id="task-3" style="--h:24">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 3</span>One helper for every page's head tags</h2></summary>
+    <div class="grid-2 reveal">
+      <div class="card accent-card">
+        <h4>This fixes</h4>
+        <ul>
+          <li><code>/about</code> has <code>og:url</code> set to the home page.</li>
+          <li><code>/projects</code> and <code>/blogs</code> inherit the root <code>twitter:title</code>.</li>
+          <li>City pages have no <code>twitter:image</code>.</li>
+          <li>Static titles differ from the <code>pageMeta</code> titles that <code>DocumentMetaSync</code> applies after hydration, for example 'Projects' and 'Work'.</li>
+        </ul>
+        <p style="margin-top:10px">The task also drops the non-standard <code>description:ar</code> meta and <code>keywords</code>.</p>
+      </div>
+      <div class="card files">
+        <h4>Files</h4>
+        <ul>
+          <li><span class="chip c-create">create</span> <code>src/lib/seo.ts</code></li>
+          <li><span class="chip c-modify">modify</span> <code>src/routes/__root.tsx</code> (head meta)</li>
+          <li><span class="chip c-modify">modify</span> <code>index.tsx</code>, <code>about.tsx</code>, <code>projects.tsx</code>, <code>blogs.tsx</code>, <code>quote.tsx</code>, <code>why-jayde.tsx</code>, <code>cities/{cairo,dubai,riyadh,kuwait,qatar}.tsx</code>, <code>blogs_.$slug.tsx</code>, <code>projects_.$slug.tsx</code></li>
+          <li><span class="chip c-modify">modify</span> <code>src/lib/posts.meta.ts</code>, <code>src/components/seo/DocumentMetaSync.tsx</code></li>
+        </ul>
+      </div>
+    </div>
+    <ol class="steps" style="margin-top:16px">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test.</strong> Change the <code>./dist</code> import to <code>import { builtPaths, meta, page } from './dist'</code> and append:</p>
+<pre class="code" data-lang="ts"><code>describe('head tags', () =&gt; {
+  it.each(paths)('%s: og/twitter tags agree with canonical, title and description', (p) =&gt; {
+    const doc = page(p)
+    const description = meta(doc, 'description')
+    expect(meta(doc, 'og:url')).toBe(doc.querySelector('link[rel="canonical"]')?.getAttribute('href'))
+    expect(meta(doc, 'og:title')).toBe(doc.title)
+    expect(meta(doc, 'twitter:title')).toBe(doc.title)
+    expect(meta(doc, 'og:description')).toBe(description)
+    expect(meta(doc, 'twitter:description')).toBe(description)
+    expect(meta(doc, 'twitter:image')).toBe(meta(doc, 'og:image'))
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected failures include <code>/about</code> (og:url is <code>https://jayed.studio/</code>) and <code>/projects</code> and <code>/blogs</code> (twitter:title is the root title).</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Create <code>src/lib/seo.ts</code></strong></p>
+<pre class="code" data-lang="ts"><code>export const SITE_URL = 'https://jayed.studio'
+export const DEFAULT_SHARE_IMAGE = `${SITE_URL}/icon.png` // Task 4 replaces this with a real PNG
+
+/** Title, description, canonical, Open Graph and Twitter tags for one page, from one set of inputs. */
+export function seoHead({ path, title, description, image = DEFAULT_SHARE_IMAGE, type = 'website' }: {
+  path: string
+  title: string
+  description: string
+  image?: string
+  type?: 'website' | 'article'
+}) {
+  const url = path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`
+  return {
+    meta: [
+      { title },
+      { name: 'description', content: description },
+      { property: 'og:type', content: type },
+      { property: 'og:url', content: url },
+      { property: 'og:title', content: title },
+      { property: 'og:description', content: description },
+      { property: 'og:image', content: image },
+      { name: 'twitter:title', content: title },
+      { name: 'twitter:description', content: description },
+      { name: 'twitter:image', content: image },
+    ],
+    links: [{ rel: 'canonical', href: url }],
+  }
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Add <code>postSeo</code> to <code>src/lib/posts.meta.ts</code></strong>, right after <code>getPostMeta</code>. Task 9 adds the audited overrides inside this function.</p>
+<pre class="code" data-lang="ts"><code>/** Search title and description for a post. */
+export function postSeo(post: PostMeta): { title: string; description: string } {
+  return { title: `${post.title} | Jayed Studio`, description: post.subtitle }
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Replace each route's whole <code>head: () =&gt; ({ ... }),</code> property</strong> with the line in this table.</p>
+        <ul>
+          <li><strong><code>seoHead</code> import:</strong> add <code>import { seoHead } from '../lib/seo'</code> to each file, or <code>'../../lib/seo'</code> in <code>cities/</code>.</li>
+          <li><strong><code>translations</code> import:</strong> <code>about.tsx</code>, <code>quote.tsx</code> and <code>why-jayde.tsx</code> already import from <code>'../lib/i18n'</code>, so add <code>translations</code> to that import. <code>index.tsx</code>, <code>projects.tsx</code> and <code>blogs.tsx</code> need a new <code>import { translations } from '../lib/i18n'</code>, and the city files need <code>import { translations } from '../../lib/i18n'</code>.</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>File</th><th>New <code>head</code></th></tr></thead>
+            <tbody>
+              <tr><td><code>index.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/', ...translations.en.pageMeta.home }),</code></td></tr>
+              <tr><td><code>about.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/about', ...translations.en.pageMeta.about }),</code></td></tr>
+              <tr><td><code>projects.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/projects', ...translations.en.pageMeta.work }),</code></td></tr>
+              <tr><td><code>blogs.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/blogs', ...translations.en.pageMeta.blog }),</code></td></tr>
+              <tr><td><code>quote.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/quote', ...translations.en.pageMeta.quote }),</code></td></tr>
+              <tr><td><code>why-jayde.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/why-jayde', ...translations.en.pageMeta.whyJayed }),</code></td></tr>
+              <tr><td><code>cities/cairo.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/cities/cairo', ...translations.en.pageMeta.cities.cairo }),</code></td></tr>
+              <tr><td><code>cities/dubai.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/cities/dubai', ...translations.en.pageMeta.cities.dubai }),</code></td></tr>
+              <tr><td><code>cities/riyadh.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/cities/riyadh', ...translations.en.pageMeta.cities.riyadh }),</code></td></tr>
+              <tr><td><code>cities/kuwait.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/cities/kuwait', ...translations.en.pageMeta.cities.kuwait }),</code></td></tr>
+              <tr><td><code>cities/qatar.tsx</code></td><td><code>head: () =&gt; seoHead({ path: '/cities/qatar', ...translations.en.pageMeta.cities.qatar }),</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><code>projects_.$slug.tsx</code>:</p>
+<pre class="code" data-lang="ts"><code>  head: ({ params }) =&gt; {
+    const m = getWorkCaseMeta(params.slug)
+    return m ? seoHead({ path: `/projects/${params.slug}`, title: m.title, description: m.description }) : {}
+  },</code></pre>
+        <p><code>blogs_.$slug.tsx</code>: add <code>import { getPostMeta, postSeo } from '../lib/posts.meta'</code> and <code>import { SITE_URL, seoHead } from '../lib/seo'</code>, then:</p>
+<pre class="code" data-lang="ts"><code>  head: ({ params }) =&gt; {
+    const post = getPostMeta(params.slug)
+    if (!post) return {}
+    const h = seoHead({ path: `/blogs/${params.slug}`, ...postSeo(post), type: 'article', image: `${SITE_URL}/images/blog/${params.slug}.svg` })
+    return { ...h, meta: [...h.meta, { property: 'article:published_time', content: post.date }] }
+  },</code></pre>
+        <div class="note"><p>The share image path and the date format stay as they are for now. Task 4 and Task 6 fix them.</p></div></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6: Slim the root head.</strong> In <code>src/routes/__root.tsx</code>, replace the <code>meta: [...]</code> array with the site-wide tags only:</p>
+<pre class="code" data-lang="ts"><code>    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'robots', content: 'index, follow' },
+      { name: 'theme-color', content: '#E86329' },
+      { name: 'author', content: 'Jayed Studio' },
+      // title, description, canonical, og:* and twitter:* come from seoHead() in each route
+      { property: 'og:site_name', content: 'Jayed Studio' },
+      { property: 'og:locale', content: 'en_US' },
+      { property: 'og:locale:alternate', content: 'ar_SA' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:site', content: '@jayedstudio' },
+      { name: 'twitter:creator', content: '@mahfouzer' },
+    ],</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 7 done"><p><strong>Step 7: Use <code>postSeo</code> in <code>DocumentMetaSync</code>.</strong> In <code>src/components/seo/DocumentMetaSync.tsx</code>, change the import to <code>import { getPostMeta, postSeo } from '../../lib/posts.meta'</code> and replace the <code>blogMatch</code> block:</p>
+<pre class="code" data-lang="ts"><code>  const blogMatch = p.match(/^\/blogs\/([^/]+)$/)
+  if (blogMatch) {
+    const post = getPostMeta(blogMatch[1])
+    if (!post) return pm.blogUnknown
+    const seo = postSeo(post)
+    return lang === 'ar' ? { ...seo, title: seo.title.replace(/\s*\|\s*Jayed Studio$/, ' | جيد ستوديو') } : seo
+  }</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 8 done"><p><strong>Step 8: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass. Then run <code>rg -n "description:ar|name: 'keywords'" src</code>. Expected: no output.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 9 done"><p><strong>Step 9: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/lib/seo.ts src/lib/posts.meta.ts src/components/seo/DocumentMetaSync.tsx src/routes tests/seo/build-output.test.ts
+git commit -m "refactor: build every page's head tags from one helper"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 4 ================= -->
+<section id="task-4" style="--h:40">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 4</span>Real share images</h2></summary>
+    <div class="grid-2 reveal">
+      <div class="card accent-card">
+        <h4>Problem</h4>
+        <ul>
+          <li><code>public/icon.png</code> is an HTML file.</li>
+          <li>11 of the 29 posts point at SVGs that don't exist, and most platforms don't show SVG previews anyway.</li>
+          <li>The blog SVGs aren't used anywhere else; the post cards show <code>coverEmoji</code>.</li>
+        </ul>
+      </div>
+      <div class="card files">
+        <h4>Files</h4>
+        <ul>
+          <li><span class="chip c-create">create</span> <code>scripts/og-images.mjs</code>, plus the generated <code>public/og/default.png</code> and <code>public/og/blog/&lt;slug&gt;.png</code></li>
+          <li><span class="chip c-modify">modify</span> <code>src/lib/seo.ts</code>, <code>src/routes/blogs_.$slug.tsx</code> (head image), <code>src/components/seo/ArticleSchema.tsx:29</code></li>
+          <li><span class="chip c-delete">delete</span> <code>public/icon.png</code>, <code>public/images/blog/*.svg</code></li>
+          <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+        </ul>
+      </div>
+    </div>
+    <figure class="diagram reveal">
+      <figcaption>Image generation needs two builds</figcaption>
+      <pre class="mermaid">
+flowchart LR
+  B1["pnpm build"] --> J["Built pages carry the BlogPosting headline"]
+  J --> OG["node scripts/og-images.mjs<br/>Playwright chromium screenshots"]
+  OG --> P["public/og/default.png<br/>public/og/blog/slug.png"]
+  P --> B2["pnpm build again<br/>images ship in dist/client"]
+      </pre>
+    </figure>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test.</strong> Make the top of the test file read:</p>
+<pre class="code" data-lang="ts"><code>import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { DIST, builtPaths, jsonLd, meta, page } from './dist'</code></pre>
+        <p>Then append:</p>
+<pre class="code" data-lang="ts"><code>describe('share images', () =&gt; {
+  it.each(paths)('%s: og:image is a 1200x630 PNG that ships in the build', (p) =&gt; {
+    const url = new URL(meta(page(p), 'og:image') ?? '')
+    expect(url.origin).toBe('https://jayed.studio')
+    const file = join(DIST, url.pathname)
+    expect(existsSync(file)).toBe(true)
+    const png = readFileSync(file)
+    expect(png.subarray(1, 4).toString()).toBe('PNG')
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+  })
+
+  it('every post has its own share image, also used by its BlogPosting', () =&gt; {
+    for (const p of paths.filter((x) =&gt; x.startsWith('/blogs/'))) {
+      const doc = page(p)
+      const own = `https://jayed.studio/og/blog/${p.split('/')[2]}.png`
+      expect([p, meta(doc, 'og:image')]).toEqual([p, own])
+      expect([p, jsonLd(doc).find((s) =&gt; s['@type'] === 'BlogPosting')?.image]).toEqual([p, own])
+    }
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected:</p>
+        <ul>
+          <li>Pages using <code>icon.png</code> fail with <code>expected '!DO' to be 'PNG'</code> (or <code>'!do'</code>; the file is HTML).</li>
+          <li>Posts fail on <code>existsSync</code>, or with <code>expected 'svg' to be 'PNG'</code>.</li>
+          <li>The per-post check fails on <code>.svg</code>.</li>
+        </ul></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Create <code>scripts/og-images.mjs</code></strong></p>
+<pre class="code" data-lang="js"><code>// Renders the 1200x630 share images in public/og/: default.png for every page and
+// blog/&lt;slug&gt;.png for every post. Post titles come from the BlogPosting JSON-LD in the
+// built pages, so build first, then build again to ship the images:
+//   pnpm build &amp;&amp; node scripts/og-images.mjs &amp;&amp; pnpm build
+// Re-run after adding a post: the SEO tests fail until its image exists.
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { chromium } from 'playwright'
+
+const esc = (s) =&gt; s.replace(/[&amp;&lt;&gt;"]/g, (c) =&gt; ({ '&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '"': '&amp;quot;' })[c])
+
+const card = (kicker, title) =&gt; `&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;
+&lt;link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500&amp;display=block"&gt;
+&lt;style&gt;
+  body { margin: 0; width: 1200px; height: 630px; box-sizing: border-box; padding: 72px 80px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: #C2410C; color: #fff; font-family: Geist, system-ui, sans-serif; }
+  p { margin: 0; font-size: 28px; opacity: 0.85; }
+  h1 { margin: 0; font-size: 68px; line-height: 1.08; font-weight: 500; letter-spacing: -0.02em;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;${esc(kicker)}&lt;/p&gt;&lt;h1&gt;${esc(title)}&lt;/h1&gt;&lt;p&gt;jayed.studio&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;`
+
+const BLOGS = 'dist/client/blogs'
+const posts = readdirSync(BLOGS, { withFileTypes: true })
+  .filter((d) =&gt; d.isDirectory())
+  .map(({ name }) =&gt; {
+    const html = readFileSync(`${BLOGS}/${name}/index.html`, 'utf8')
+    const blocks = [...html.matchAll(/&lt;script type="application\/ld\+json"&gt;(.*?)&lt;\/script&gt;/gs)].map((m) =&gt; JSON.parse(m[1]))
+    const post = blocks.find((b) =&gt; b['@type'] === 'BlogPosting')
+    if (!post) throw new Error(`${name}: no BlogPosting JSON-LD in the built page`)
+    return { slug: name, title: post.headline }
+  })
+
+mkdirSync('public/og/blog', { recursive: true })
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
+async function shoot(html, path) {
+  await page.setContent(html, { waitUntil: 'networkidle' })
+  await page.evaluate(async () =&gt; { await document.fonts.ready })
+  await page.screenshot({ path })
+}
+await shoot(card('Jayed Studio', 'Websites, mobile apps and e-commerce for SMEs in Egypt and the Gulf'), 'public/og/default.png')
+for (const { slug, title } of posts) await shoot(card('Jayed Studio · Blog', title), `public/og/blog/${slug}.png`)
+await browser.close()
+console.log(`og images: default + ${posts.length} posts`)</code></pre>
+        <div class="note"><p>White on <code>#C2410C</code> has a 5.2:1 contrast ratio. Without network the card falls back to <code>system-ui</code>.</p></div></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Point the code at the new images</strong></p>
+        <ul>
+          <li><code>src/lib/seo.ts</code>: <code>export const DEFAULT_SHARE_IMAGE = `${SITE_URL}/og/default.png`</code></li>
+          <li><code>src/routes/blogs_.$slug.tsx</code>, in <code>head</code>: <code>image: `${SITE_URL}/og/blog/${params.slug}.png`</code></li>
+          <li><code>src/components/seo/ArticleSchema.tsx:29</code>: <code>image: `https://jayed.studio/og/blog/${slug}.png`,</code> (Task 6 rewrites this file and keeps the same URL)</li>
+        </ul></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Generate the images.</strong> Run <code>pnpm build &amp;&amp; node scripts/og-images.mjs</code>. Expected last line: <code>og images: default + 29 posts</code>. Open <code>public/og/default.png</code> and <code>public/og/blog/gulf-digital-transformation-business-opportunity.png</code> (the longest title). Check for white text on orange with the title not cut off mid-line.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6: Delete the files that are no longer used.</strong> Run <code>git rm -q public/icon.png public/images/blog/*.svg</code>, then <code>rg -n "icon\.png|images/blog" src public</code>. Expected: no output.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 7 done"><p><strong>Step 7: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 8 done"><p><strong>Step 8: Commit.</strong> The deletions are already staged.</p>
+<pre class="code" data-lang="bash"><code>git add scripts/og-images.mjs public/og src/lib/seo.ts 'src/routes/blogs_.$slug.tsx' src/components/seo/ArticleSchema.tsx tests/seo/build-output.test.ts
+git commit -m "feat: real 1200x630 share images for pages and posts"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 5 ================= -->
+<section id="task-5" style="--h:280">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 5</span>Organization schema</h2></summary>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-modify">modify</span> <code>src/lib/seo.ts</code>, <code>src/routes/about.tsx:5,86</code></li>
+        <li><span class="chip c-rewrite">rewrite</span> <code>src/components/seo/OrganizationSchema.tsx</code></li>
+        <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test</strong></p>
+<pre class="code" data-lang="ts"><code>describe('Organization schema', () =&gt; {
+  const orgs = (p: string) =&gt; jsonLd(page(p)).filter((s) =&gt; s['@type'] === 'Organization')
+
+  it.each(paths)('%s has exactly one Organization', (p) =&gt; {
+    expect(orgs(p).length).toBe(1)
+  })
+
+  it('has an @id, a logo that exists, no self-served rating and only verified profiles', () =&gt; {
+    const [org] = orgs('/')
+    expect(org['@id']).toBe('https://jayed.studio/#organization')
+    expect(org.aggregateRating).toBeUndefined()
+    expect(org.logo.url).toBe('https://jayed.studio/logo512.png')
+    expect(existsSync(join(DIST, 'logo512.png'))).toBe(true)
+    expect(org.sameAs).toEqual(['https://www.linkedin.com/company/jayedstudio'])
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected: <code>/about</code> fails with <code>expected 2 to be 1</code>, and the second test fails on <code>@id</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Add the organization id to <code>src/lib/seo.ts</code></strong>, below <code>SITE_URL</code>:</p>
+<pre class="code" data-lang="ts"><code>export const ORG_ID = `${SITE_URL}/#organization`</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Replace all of <code>src/components/seo/OrganizationSchema.tsx</code></strong></p>
+<pre class="code" data-lang="tsx"><code>import { ORG_ID, SITE_URL } from '../../lib/seo'
+
+export function OrganizationSchema() {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': ORG_ID,
+    name: 'Jayed Studio',
+    alternateName: 'چيد',
+    url: `${SITE_URL}/`,
+    logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo512.png`, width: 512, height: 512 },
+    description:
+      'Custom web and mobile app development for SMEs in Egypt and the Gulf. Building what matters, shipping what works.',
+    email: 'info@jayed.studio',
+    address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+    areaServed: ['Egypt', 'United Arab Emirates', 'Saudi Arabia', 'Kuwait', 'Qatar'].map((name) =&gt; ({ '@type': 'Country', name })),
+    // ponytail: only profiles verified on 2026-12-06; add Instagram once the owner confirms it is official
+    sameAs: ['https://www.linkedin.com/company/jayedstudio'],
+  }
+
+  return &lt;script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /&gt;
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Remove the duplicate on <code>/about</code>.</strong> In <code>src/routes/about.tsx</code>, delete line 5 (<code>import { OrganizationSchema } from '../components/seo/OrganizationSchema'</code>) and line 86 (<code>&lt;OrganizationSchema /&gt;</code>). The root layout already renders it on every page.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 7 done"><p><strong>Step 7: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/lib/seo.ts src/components/seo/OrganizationSchema.tsx src/routes/about.tsx tests/seo/build-output.test.ts
+git commit -m "fix: organization schema with a real logo and verified profiles only"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 6 ================= -->
+<section id="task-6" style="--h:300">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 6</span>ISO 8601 post dates</h2></summary>
+    <div class="note reveal"><p>The action plan suggests a new ISO <code>published</code> field on <code>PostMeta</code>. Instead, this task derives the ISO value from each post's existing <code>date</code>, using <code>isoMonth</code>. That gives the same information without editing 29 posts, and the prerender fails if a date can't be parsed.</p></div>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-modify">modify</span> <code>src/lib/posts.meta.ts</code> (<code>isoMonth</code>)</li>
+        <li><span class="chip c-rewrite">rewrite</span> <code>src/components/seo/ArticleSchema.tsx</code></li>
+        <li><span class="chip c-modify">modify</span> <code>src/routes/blog_.$slug.tsx:148</code></li>
+        <li><span class="chip c-modify">modify</span> <code>src/routes/blogs_.$slug.tsx</code> (head)</li>
+        <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test</strong></p>
+<pre class="code" data-lang="ts"><code>describe('blog posts', () =&gt; {
+  const posts = paths.filter((p) =&gt; p.startsWith('/blogs/'))
+  const article = (p: string) =&gt; jsonLd(page(p)).find((s) =&gt; s['@type'] === 'BlogPosting')
+
+  it('use ISO 8601 dates in the schema and the article meta', () =&gt; {
+    expect(article('/blogs/building-for-the-gulf')?.datePublished).toBe('2026-01')
+    expect(article('/blogs/local-seo-bible-2026')?.datePublished).toBe('2026-04')
+    expect(meta(page('/blogs/local-seo-bible-2026'), 'article:published_time')).toBe('2026-04')
+    for (const p of posts) expect([p, article(p)?.datePublished]).toEqual([p, expect.stringMatching(/^\d{4}-\d{2}$/)])
+  })
+
+  it('credit the studio by @id with the real logo', () =&gt; {
+    const a = article('/blogs/building-for-the-gulf')
+    expect(a?.author['@id']).toBe('https://jayed.studio/#organization')
+    expect(a?.publisher['@id']).toBe('https://jayed.studio/#organization')
+    expect(a?.publisher.logo.url).toBe('https://jayed.studio/logo512.png')
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected: <code>expected 'January 2026' to be '2026-01'</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Add <code>isoMonth</code> to <code>src/lib/posts.meta.ts</code></strong>, right after <code>getPostMeta</code>:</p>
+<pre class="code" data-lang="ts"><code>const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/**
+ * 'April 2026' -&gt; '2026-04': ISO 8601 at month precision, because posts only record a month.
+ * Throws on any other format so the prerender fails loudly. (`new Date()` is avoided because
+ * the timezone shift can turn 1 April into 31 March.)
+ */
+export function isoMonth(date: string): string {
+  const [month, year] = date.split(' ')
+  const m = MONTHS.indexOf(month) + 1
+  if (!m || !/^\d{4}$/.test(year ?? '')) throw new Error(`Unrecognised post date "${date}"`)
+  return `${year}-${String(m).padStart(2, '0')}`
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Replace all of <code>src/components/seo/ArticleSchema.tsx</code></strong></p>
+<pre class="code" data-lang="tsx"><code>import { ORG_ID, SITE_URL } from '../../lib/seo'
+
+interface ArticleSchemaProps {
+  slug: string
+  title: string
+  description: string
+  /** ISO 8601, e.g. '2026-04' (see isoMonth) */
+  datePublished: string
+}
+
+const studio = { '@type': 'Organization', '@id': ORG_ID, name: 'Jayed Studio', url: `${SITE_URL}/` }
+
+export function ArticleSchema({ slug, title, description, datePublished }: ArticleSchemaProps) {
+  const url = `${SITE_URL}/blogs/${slug}`
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}#post`,
+    headline: title,
+    description,
+    datePublished,
+    author: studio,
+    publisher: { ...studio, logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo512.png` } },
+    image: `${SITE_URL}/og/blog/${slug}.png`,
+    url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  }
+
+  return &lt;script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /&gt;
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Pass ISO dates at both call sites</strong></p>
+        <ul>
+          <li><code>src/routes/blog_.$slug.tsx</code>: add <code>import { isoMonth } from '../lib/posts.meta'</code>, and change line 148 to:</li>
+        </ul>
+<pre class="code" data-lang="tsx"><code>      &lt;ArticleSchema slug={post.slug} title={post.title} description={post.subtitle} datePublished={isoMonth(post.date)} /&gt;</code></pre>
+        <ul>
+          <li><code>src/routes/blogs_.$slug.tsx</code>: add <code>isoMonth</code> to the <code>../lib/posts.meta</code> import, and change the extra meta to <code>{ property: 'article:published_time', content: isoMonth(post.date) }</code>.</li>
+        </ul></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 7 done"><p><strong>Step 7: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/lib/posts.meta.ts src/components/seo/ArticleSchema.tsx 'src/routes/blog_.$slug.tsx' 'src/routes/blogs_.$slug.tsx' tests/seo/build-output.test.ts
+git commit -m "fix: ISO 8601 post dates in the schema and article meta"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 7 ================= -->
+<section id="task-7" style="--h:320">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 7</span>City schema</h2></summary>
+    <div class="card accent-card reveal"><p style="margin:0">LocalBusiness on the Gulf pages claims a local business in cities where the studio has no office.</p></div>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-create">create</span> <code>src/components/seo/CitySchema.tsx</code></li>
+        <li><span class="chip c-modify">modify</span> <code>src/components/pages/CityPage.tsx:8,22</code></li>
+        <li><span class="chip c-delete">delete</span> <code>src/components/seo/LocalBusinessSchema.tsx</code></li>
+        <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+      </ul>
+    </div>
+    <figure class="diagram reveal">
+      <figcaption>Which schema each city page gets</figcaption>
+      <pre class="mermaid">
+flowchart TD
+  C["CitySchema city, country, slug"] --> Q{"slug is cairo?"}
+  Q -- yes --> PS["ProfessionalService<br/>address Cairo, EG<br/>parentOrganization = ORG_ID"]
+  Q -- "no: Dubai, Riyadh, Kuwait, Doha" --> SV["Service<br/>provider = ORG_ID<br/>areaServed = City"]
+      </pre>
+    </figure>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test</strong></p>
+<pre class="code" data-lang="ts"><code>describe('city schema', () =&gt; {
+  const schema = (slug: string, type: string) =&gt; jsonLd(page(`/cities/${slug}`)).find((s) =&gt; s['@type'] === type)
+
+  it('describes a Service in the Gulf and the studio itself in Cairo, never a LocalBusiness', () =&gt; {
+    expect(paths.flatMap((p) =&gt; jsonLd(page(p)).map((s) =&gt; s['@type']))).not.toContain('LocalBusiness')
+    for (const [slug, city] of [['dubai', 'Dubai'], ['riyadh', 'Riyadh'], ['kuwait', 'Kuwait'], ['qatar', 'Doha']]) {
+      const service = schema(slug, 'Service')
+      expect([slug, service?.provider['@id'], service?.areaServed.name]).toEqual([slug, 'https://jayed.studio/#organization', city])
+    }
+    expect(schema('cairo', 'ProfessionalService')?.parentOrganization['@id']).toBe('https://jayed.studio/#organization')
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected: <code>expected [...] not to include 'LocalBusiness'</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Create <code>src/components/seo/CitySchema.tsx</code></strong></p>
+<pre class="code" data-lang="tsx"><code>import { ORG_ID, SITE_URL } from '../../lib/seo'
+
+/** Gulf city pages describe a Service the studio provides there; Cairo, where the studio is, describes the studio itself. */
+export function CitySchema({ city, country, slug }: { city: string; country: string; slug: string }) {
+  const url = `${SITE_URL}/cities/${slug}`
+  const areaServed = { '@type': 'City', name: city, containedInPlace: { '@type': 'Country', name: country } }
+  const schema =
+    slug === 'cairo'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'ProfessionalService',
+          '@id': `${url}#studio`,
+          name: 'Jayed Studio',
+          url,
+          email: 'info@jayed.studio',
+          address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+          parentOrganization: { '@id': ORG_ID },
+          areaServed,
+        }
+      : {
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          '@id': `${url}#service`,
+          serviceType: 'Custom web and mobile app development',
+          name: `Web and mobile app development in ${city}`,
+          url,
+          provider: { '@id': ORG_ID },
+          areaServed,
+        }
+
+  return &lt;script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /&gt;
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Use it in <code>src/components/pages/CityPage.tsx</code>.</strong> Replace line 8 with <code>import { CitySchema } from '../seo/CitySchema'</code>, and line 22 with:</p>
+<pre class="code" data-lang="tsx"><code>      &lt;CitySchema city={city} country={country} slug={slug} /&gt;</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Delete the old component.</strong> Run <code>git rm -q src/components/seo/LocalBusinessSchema.tsx</code>, then <code>rg -n LocalBusiness src</code>. Expected: no output.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 7 done"><p><strong>Step 7: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/components/seo/CitySchema.tsx src/components/pages/CityPage.tsx tests/seo/build-output.test.ts
+git commit -m "fix: describe city pages as a service, not a local business"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 8 ================= -->
+<section id="task-8" style="--h:260">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 8</span>Breadcrumb schema on case studies and posts</h2></summary>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-create">create</span> <code>src/components/seo/BreadcrumbSchema.tsx</code></li>
+        <li><span class="chip c-modify">modify</span> <code>src/routes/work_.$slug.tsx</code> (<code>getWorkCaseMeta</code>, ~line 326)</li>
+        <li><span class="chip c-modify">modify</span> <code>src/routes/projects_.$slug.tsx</code> (component)</li>
+        <li><span class="chip c-modify">modify</span> <code>src/routes/blogs_.$slug.tsx</code> (component)</li>
+        <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+      </ul>
+    </div>
+    <div class="kpis reveal">
+      <div class="kpi" style="--h:260"><div class="v">37</div><div class="l">pages that get breadcrumbs</div></div>
+      <div class="kpi" style="--h:220"><div class="v">8</div><div class="l">case studies</div></div>
+      <div class="kpi" style="--h:300"><div class="v">29</div><div class="l">posts</div></div>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test</strong></p>
+<pre class="code" data-lang="ts"><code>describe('breadcrumbs', () =&gt; {
+  it.each(paths.filter((p) =&gt; /^\/(projects|blogs)\/./.test(p)))('%s: Home &gt; section &gt; page', (p) =&gt; {
+    const doc = page(p)
+    const list = jsonLd(doc).find((s) =&gt; s['@type'] === 'BreadcrumbList')
+    expect(list?.itemListElement.map((i: { item: string }) =&gt; i.item)).toEqual([
+      'https://jayed.studio/',
+      `https://jayed.studio/${p.split('/')[1]}`,
+      doc.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+    ])
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected: 37 failures (8 case studies and 29 posts), each <code>expected undefined to deeply equal [...]</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Create <code>src/components/seo/BreadcrumbSchema.tsx</code></strong></p>
+<pre class="code" data-lang="tsx"><code>import { SITE_URL } from '../../lib/seo'
+
+/** BreadcrumbList from ordered { name, path } pairs, e.g. Home &gt; Projects &gt; Samama. */
+export function BreadcrumbSchema({ items }: { items: { name: string; path: string }[] }) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map(({ name, path }, i) =&gt; ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`,
+    })),
+  }
+
+  return &lt;script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /&gt;
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Return the project's plain name from <code>getWorkCaseMeta</code></strong> in <code>src/routes/work_.$slug.tsx</code>. Keep the doc comment above it:</p>
+<pre class="code" data-lang="ts"><code>export function getWorkCaseMeta(slug: string): { name: string; title: string; description: string } | null {
+  const project = projects[slug as keyof typeof projects]
+  if (!project) return null
+  return {
+    name: project.title,
+    title: `${project.title} | Jayed Studio`,
+    description: project.tagline,
+  }
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Render the breadcrumbs in the two thin route components</strong></p>
+        <ul><li><strong><code>src/routes/projects_.$slug.tsx</code>:</strong> add <code>import { BreadcrumbSchema } from '../components/seo/BreadcrumbSchema'</code>, and replace <code>ProjectDetailPage</code> with:</li></ul>
+<pre class="code" data-lang="tsx"><code>function ProjectDetailPage() {
+  const { slug } = Route.useParams()
+  const meta = getWorkCaseMeta(slug)
+  if (!meta) throw notFound()
+  return (
+    &lt;&gt;
+      &lt;BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Projects', path: '/projects' }, { name: meta.name, path: `/projects/${slug}` }]} /&gt;
+      &lt;ProjectDetailPageInner slug={slug} /&gt;
+    &lt;/&gt;
+  )
+}</code></pre>
+        <ul><li><strong><code>src/routes/blogs_.$slug.tsx</code>:</strong> add the same import, and replace <code>BlogPostDetail</code> with:</li></ul>
+<pre class="code" data-lang="tsx"><code>function BlogPostDetail() {
+  const post = Route.useLoaderData() as Post
+  return (
+    &lt;&gt;
+      &lt;BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blogs' }, { name: post.title, path: `/blogs/${post.slug}` }]} /&gt;
+      &lt;BlogPostPage post={post} /&gt;
+    &lt;/&gt;
+  )
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 7 done"><p><strong>Step 7: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/components/seo/BreadcrumbSchema.tsx 'src/routes/work_.$slug.tsx' 'src/routes/projects_.$slug.tsx' 'src/routes/blogs_.$slug.tsx' tests/seo/build-output.test.ts
+git commit -m "feat: breadcrumb schema on case studies and posts"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 9 ================= -->
+<section id="task-9" style="--h:350">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 9</span>Apply the audited titles and descriptions</h2></summary>
+    <p class="reveal">All 34 rows of the audit sheet (<code>fixes/04-titles-and-descriptions.csv</code>) are below, copied exactly:</p>
+    <div class="kpis reveal">
+      <div class="kpi" style="--h:350"><div class="v">3 + 5</div><div class="l">core pages and cities, in <code>pageMeta</code></div></div>
+      <div class="kpi" style="--h:20"><div class="v">18</div><div class="l">posts, in <code>POST_SEO</code></div></div>
+      <div class="kpi" style="--h:320"><div class="v">8</div><div class="l">case studies, in <code>SEO_TITLES</code></div></div>
+      <div class="kpi" style="--h:200"><div class="v">30–60</div><div class="l">title characters, ending in <code> | Jayed Studio</code></div></div>
+      <div class="kpi" style="--h:160"><div class="v">≤160</div><div class="l">description characters</div></div>
+    </div>
+    <div class="note reveal"><p>The rules: titles 30-60 characters ending in <code> | Jayed Studio</code>, descriptions up to 160 characters. Facts in the city descriptions (timelines, the SKMD project, "Arabic-first") were checked against the site copy on 2026-12-06.</p></div>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-modify">modify</span> <code>src/lib/i18n.tsx</code> (EN <code>pageMeta</code>, lines 512-578)</li>
+        <li><span class="chip c-modify">modify</span> <code>src/lib/posts.meta.ts</code> (<code>postSeo</code>)</li>
+        <li><span class="chip c-modify">modify</span> <code>src/routes/work_.$slug.tsx</code> (<code>getWorkCaseMeta</code>)</li>
+        <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test</strong></p>
+<pre class="code" data-lang="ts"><code>describe('titles and descriptions', () =&gt; {
+  it.each(paths)('%s: title 30-60 chars ending in the brand, description 1-160 chars', (p) =&gt; {
+    const doc = page(p)
+    const description = meta(doc, 'description') ?? ''
+    expect(doc.title.length).toBeGreaterThanOrEqual(30)
+    expect(doc.title.length).toBeLessThanOrEqual(60)
+    expect(doc.title).toMatch(/ \| Jayed Studio$/)
+    expect(description.length).toBeGreaterThan(0)
+    expect(description.length).toBeLessThanOrEqual(160)
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected failures:</p>
+        <ul>
+          <li><code>/projects</code> and <code>/blogs</code> (19 characters)</li>
+          <li>the city pages ending in <code>| Jayed</code></li>
+          <li>16 post titles over 60</li>
+          <li>8 case-study titles under 30</li>
+          <li>8 post descriptions over 160</li>
+        </ul></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Update the EN <code>pageMeta</code> in <code>src/lib/i18n.tsx</code>.</strong> Replace the <code>work</code>, <code>about</code> and <code>blog</code> entries and the whole <code>cities</code> entry with the values below. Leave <code>home</code>, <code>quote</code>, <code>whyJayed</code>, <code>workUnknown</code> and <code>blogUnknown</code> unchanged.</p>
+<pre class="code" data-lang="ts"><code>      work: {
+        title: 'Our Work: Web, App &amp; E-commerce Projects | Jayed Studio',
+        description:
+          'Selected software projects delivered for startups and SMEs in Egypt and the Gulf, from e-commerce stores to data dashboards.',
+      },
+      about: {
+        title: 'About Jayed Studio: Egyptian Software Studio | Jayed Studio',
+        description:
+          'An Egyptian software studio. We build websites, mobile apps, and e-commerce for SMEs across Egypt and the Gulf. Honest pricing. Real timelines.',
+      },
+      blog: {
+        title: 'Software &amp; Gulf Market Blog | Jayed Studio',
+        description: 'Notes from a Cairo software studio on AI, web development, SEO and doing business in the Gulf.',
+      },</code></pre>
+<pre class="code" data-lang="ts"><code>      cities: {
+        dubai: {
+          title: 'Web &amp; App Development in Dubai | Jayed Studio',
+          description:
+            'Cairo studio building websites, apps and e-commerce for Dubai SMEs. We built the Dubai Sports World platform for SKMD. Quote in 24 hours.',
+        },
+        riyadh: {
+          title: 'Web &amp; App Development in Riyadh | Jayed Studio',
+          description:
+            'Websites, mobile apps and e-commerce for Riyadh SMEs from an Arabic-first Cairo studio. Websites take 4–8 weeks. Quote within 24 hours.',
+        },
+        kuwait: {
+          title: 'Web &amp; App Development in Kuwait | Jayed Studio',
+          description:
+            'Websites, mobile apps and e-commerce for Kuwait SMEs from an Arabic-first Cairo studio. Apps take 10–16 weeks. Quote within 24 hours.',
+        },
+        qatar: {
+          title: 'Web &amp; App Development in Qatar | Jayed Studio',
+          description:
+            'Websites, mobile apps and e-commerce for Qatar SMEs from an Arabic-first Cairo studio. E-commerce takes 6–12 weeks. Quote within 24 hours.',
+        },
+        cairo: {
+          title: 'Web &amp; App Development in Cairo | Jayed Studio',
+          description:
+            'Based in Cairo: websites, mobile apps and e-commerce for Egyptian SMEs. Websites 4–8 weeks, apps 10–16 weeks. Quote within 24 hours.',
+        },
+      },</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Replace <code>postSeo</code> in <code>src/lib/posts.meta.ts</code></strong> (added in Task 3) with:</p>
+<pre class="code" data-lang="ts"><code>/**
+ * Search titles and descriptions that differ from the on-page copy, from the SEO audit of
+ * 2026-12-06: titles 30-60 characters ending in "| Jayed Studio", descriptions up to 160.
+ */
+const POST_SEO: Record&lt;string, { title?: string; description?: string }&gt; = {
+  'local-seo-bible-2026': { title: 'The Local SEO Bible: Ranking Guide for 2026 | Jayed Studio', description: 'A smart, funny, honest guide to actually ranking in local search in 2026: Google Business Profile, reviews, citations, schema and AI search.' },
+  'agent-era-quietly-arrived': { title: 'The Agent Era Has Quietly Arrived | Jayed Studio' },
+  'ai-model-avalanche-march-2026': { title: 'The AI Model Avalanche Is Real | Jayed Studio' },
+  'ai-politics-problem': { title: 'AI Has a Politics Problem | Jayed Studio', description: '$100 million in midterm lobbying, a cyberattack on the EU and Meta liability verdicts. The AI industry is running out of runway.' },
+  'ai-race-infrastructure-not-models': { description: 'SoftBank lined up $40 billion for OpenAI and Mistral raised $830M for chips and data centers. The AI race has moved to infrastructure.' },
+  'apple-google-siri-gemini': { title: "Apple and Google's Siri-Gemini Deal | Jayed Studio" },
+  'building-for-the-gulf': { title: 'What Western Agencies Get Wrong in the Gulf | Jayed Studio' },
+  'ctv-streaming-performance-channels-2026': { title: 'Streaming and CTV Are Performance Channels | Jayed Studio' },
+  'google-ads-losing-manual-control': { title: 'Google Took Control of Your Paid Campaigns | Jayed Studio' },
+  'gulf-compute-diplomacy-data-centers': { title: 'How the Gulf Turned Energy Into Compute | Jayed Studio', description: "Stargate UAE, Saudi Arabia's 6GW data center pipeline and Abu Dhabi's orbital data center pilot are rewriting how influence works." },
+  'gulf-data-sovereignty-hyperscalers': { title: 'The Gulf Wants Its Own Stack | Jayed Studio' },
+  'gulf-digital-transformation-business-opportunity': { title: 'Gulf Tech Is Now a Business Opportunity | Jayed Studio', description: "Abu Dhabi's Hub71, Riyadh's Digital City and Dubai's tech zones are built and funded. Now the region needs products, builders and operators." },
+  'linkedin-seo-channel-2026': { title: "LinkedIn Is One of 2026's Top SEO Channels | Jayed Studio", description: "AI systems mine LinkedIn for credible, current answers, especially in B2B. If your team isn't publishing there, you're invisible to buyers." },
+  'saudi-arabia-year-of-ai-2026': { title: 'Saudi Arabia Declared 2026 the Year of AI | Jayed Studio', description: "The Kingdom has built the world's largest government data center, trained over 11,000 AI specialists and committed $20 billion to infrastructure." },
+  'seo-dying-ai-overviews-data': { title: 'SEO Is Dying (Again). The Numbers Back It Up | Jayed Studio', description: "Google's AI Mode just hit 75 million daily users and organic click-through rates have collapsed. Your traffic is no longer guaranteed." },
+  'verification-converts-not-visibility': { title: "Visibility Doesn't Convert. Verification Does | Jayed Studio", description: "Media mentions, authority backlinks and certifications now influence conversion rates. If you can't be verified, you can't be trusted." },
+  'net-11-php-86-boring-upgrades': { title: '.NET 11 and PHP 8.6: The Boring Upgrades | Jayed Studio' },
+  'ai-costs-and-your-budget': { title: 'AI Is Getting Priced: Plan Your Budget | Jayed Studio' },
+}
+
+/** Search title and description for a post: the audited override when there is one, otherwise title + brand and subtitle. */
+export function postSeo(post: PostMeta): { title: string; description: string } {
+  const o = POST_SEO[post.slug] ?? {}
+  return { title: o.title ?? `${post.title} | Jayed Studio`, description: o.description ?? post.subtitle }
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Replace <code>getWorkCaseMeta</code> in <code>src/routes/work_.$slug.tsx</code></strong> (from Task 8). Keep the doc comment above it. Case-study descriptions stay as their taglines.</p>
+<pre class="code" data-lang="ts"><code>/** Search titles from the SEO audit of 2026-12-06 (30-60 characters). */
+const SEO_TITLES: Record&lt;string, string&gt; = {
+  'samama': 'Samama: E-commerce Launch Case Study | Jayed Studio',
+  'surra': 'Surra: The App We Advised Against Building | Jayed Studio',
+  'datajolt': 'Datajolt: SQL Dashboard Case Study | Jayed Studio',
+  'electric-kiwi': 'Electric Kiwi: Energy Insight Components | Jayed Studio',
+  'emara-designs': 'Emara Designs: Website, ERP/CRM and App | Jayed Studio',
+  'quran-tutors': 'Quran Tutors: Student-Scholar Platform | Jayed Studio',
+  'skmd-dubai-sports-world': 'SKMD Dubai Sports World: Event Platform | Jayed Studio',
+  'al-khareeta': '3al El Khareeta: Local SEO for Egypt | Jayed Studio',
+}
+
+export function getWorkCaseMeta(slug: string): { name: string; title: string; description: string } | null {
+  const project = projects[slug as keyof typeof projects]
+  if (!project) return null
+  return {
+    name: project.title,
+    title: SEO_TITLES[slug] ?? `${project.title} | Jayed Studio`,
+    description: project.tagline,
+  }
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass. The <code>head tags</code> test from Task 3 still passes, because <code>DocumentMetaSync</code> and <code>head()</code> read the same values.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 7 done"><p><strong>Step 7: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/lib/i18n.tsx src/lib/posts.meta.ts 'src/routes/work_.$slug.tsx' tests/seo/build-output.test.ts
+git commit -m "feat: apply the audited titles and descriptions"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 10 ================= -->
+<section id="task-10" style="--h:10">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 10</span>Five distinct city headlines</h2></summary>
+    <div class="card accent-card reveal"><p style="margin:0">All five city pages currently share the H1 "We build software that does the job." and compete with the home page.</p></div>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-modify">modify</span> <code>src/lib/i18n.tsx:413</code>, <code>src/lib/translations.ar.ts:411</code>, <code>src/components/pages/CityPage.tsx:26</code></li>
+        <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test</strong></p>
+<pre class="code" data-lang="ts"><code>describe('city headlines', () =&gt; {
+  it('give each city page its own H1 that names its city', () =&gt; {
+    const cities: Record&lt;string, string&gt; = { cairo: 'Cairo', dubai: 'Dubai', riyadh: 'Riyadh', kuwait: 'Kuwait', qatar: 'Doha' }
+    const h1s = Object.entries(cities).map(([slug, city]) =&gt; {
+      const h1 = page(`/cities/${slug}`).querySelector('h1')?.textContent ?? ''
+      expect([slug, h1]).toEqual([slug, expect.stringContaining(city)])
+      return h1
+    })
+    expect(new Set(h1s).size).toBe(5)
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected: <code>expected [ 'cairo', 'We build software that does the job.' ] to deeply equal [ 'cairo', StringContaining "Cairo" ]</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Put <code>{city}</code> in both headlines and fill it in</strong></p>
+        <ul>
+          <li><code>src/lib/i18n.tsx:413</code>: <code>heroHeadline: 'We build websites and apps for {city} businesses.',</code></li>
+          <li><code>src/lib/translations.ar.ts:411</code>: <code>heroHeadline: 'نبني مواقع وتطبيقات للشركات في {city}.',</code></li>
+          <li><code>src/components/pages/CityPage.tsx:26</code>: <code>title={t.cityPage.heroHeadline.replace('{city}', city)}</code></li>
+        </ul></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass. Then check in <code>pnpm dev</code> that <code>/cities/qatar</code> reads "We build websites and apps for Doha businesses.", and still renders in Arabic.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/lib/i18n.tsx src/lib/translations.ar.ts src/components/pages/CityPage.tsx tests/seo/build-output.test.ts
+git commit -m "fix: give each city page its own headline"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 11 ================= -->
+<section id="task-11" style="--h:170">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 11</span>Remove the client-side hreflang</h2></summary>
+    <div class="card accent-card reveal"><p style="margin:0"><code>DocumentMetaSync</code> injects hreflang links for <code>en</code>, <code>ar</code> and <code>x-default</code>, all pointing at the same URL. That contradicts itself, and it only exists after JavaScript runs. The audit says to remove it until Plan 4 publishes <code>/ar/</code> pages.</p></div>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-create">create</span> <code>e2e/head-tags.spec.ts</code></li>
+        <li><span class="chip c-modify">modify</span> <code>src/components/seo/DocumentMetaSync.tsx</code></li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Write the failing e2e test.</strong> Create <code>e2e/head-tags.spec.ts</code>:</p>
+<pre class="code" data-lang="ts"><code>import { test, expect } from '@playwright/test'
+
+test('no client-side hreflang until real /ar/ pages exist', async ({ page }) =&gt; {
+  await page.goto('/about', { waitUntil: 'networkidle' })
+  await expect(page.locator('link[hreflang]')).toHaveCount(0)
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> With <code>pnpm dev</code> running, run <code>PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm test:e2e e2e/head-tags.spec.ts</code>. Expected: FAIL, <code>Expected: 0 Received: 3</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Delete the hreflang code</strong> from <code>src/components/seo/DocumentMetaSync.tsx</code>:</p>
+        <ul>
+          <li><code>const SITE_ORIGIN = 'https://jayed.studio'</code></li>
+          <li><code>canonicalPageUrl</code>, with its doc comment</li>
+          <li><code>upsertHreflangLink</code>, with its doc comment</li>
+        </ul>
+        <p>The component then reads:</p>
+<pre class="code" data-lang="tsx"><code>export function DocumentMetaSync() {
+  const { lang, t } = useI18n()
+  const pathname = useRouterState({ select: (s) =&gt; s.location.pathname })
+
+  useEffect(() =&gt; {
+    const { title, description } = resolveDocumentMeta(pathname, lang, t)
+    document.title = title
+    upsertMeta('name', 'description', description)
+    upsertMeta('property', 'og:title', title)
+    upsertMeta('property', 'og:description', description)
+    upsertMeta('property', 'og:locale', lang === 'ar' ? 'ar_SA' : 'en_US')
+    upsertMeta('property', 'og:locale:alternate', lang === 'ar' ? 'en_US' : 'ar_SA')
+    upsertMeta('name', 'twitter:title', title)
+    upsertMeta('name', 'twitter:description', description)
+  }, [pathname, lang, t])
+
+  return null
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Run the test to see it pass.</strong> Run the same command. Expected: 1 passed. Then run <code>rg -n hreflang src</code>. Expected: no output.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/components/seo/DocumentMetaSync.tsx e2e/head-tags.spec.ts
+git commit -m "fix: drop client-side hreflang until Arabic pages have URLs"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 12 ================= -->
+<section id="task-12" style="--h:120">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 12</span>Make the FAQ answers indexable</h2></summary>
+    <div class="card accent-card reveal"><p style="margin:0">The accordion unmounts closed answers, so 4 of the 5 answers are missing from the static HTML.</p></div>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-modify">modify</span> <code>src/components/sections/FAQSection.tsx:2,68-80</code></li>
+        <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test</strong></p>
+<pre class="code" data-lang="ts"><code>describe('FAQ', () =&gt; {
+  it.each(['/', '/why-jayde'])('%s shows every FAQPage answer in the HTML, not only in the schema', (p) =&gt; {
+    const doc = page(p)
+    const faq = jsonLd(doc).find((s) =&gt; s['@type'] === 'FAQPage')
+    expect(faq?.mainEntity.length).toBeGreaterThan(0)
+    const body = doc.body.cloneNode(true) as HTMLElement
+    body.querySelectorAll('script').forEach((s) =&gt; s.remove())
+    const text = body.textContent ?? ''
+    for (const q of faq?.mainEntity ?? []) expect(text).toContain(q.acceptedAnswer.text)
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected: both pages fail on the second answer, with <code>expected '...' to contain '...'</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Always render the answer.</strong> Change line 2 to <code>import { motion } from 'framer-motion'</code>. Then replace the whole <code>&lt;AnimatePresence initial={false}&gt; ... &lt;/AnimatePresence&gt;</code> block (lines 68-80) with:</p>
+<pre class="code" data-lang="tsx"><code>                  {/* ponytail: answers stay in the DOM so crawlers can read them; grid rows animate the height */}
+                  &lt;div
+                    className={`grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                  &gt;
+                    &lt;div className="overflow-hidden" inert={!isOpen}&gt;
+                      &lt;p className="max-w-2xl pb-7 ps-[calc(13px*2+1.25rem)] text-[16px] leading-relaxed text-[var(--c-body)] md:ps-[calc(13px*2+2rem)]"&gt;{faq.a}&lt;/p&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;</code></pre>
+        <div class="note"><p><code>inert</code> keeps closed answers out of the tab order and the accessibility tree.</p></div></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass. Then check in <code>pnpm dev</code>:</p>
+        <ul>
+          <li>Clicking a question opens and closes it smoothly.</li>
+          <li>Tab skips closed answers.</li>
+          <li>With "Reduce motion" turned on in the OS, the answer opens instantly.</li>
+        </ul></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/components/sections/FAQSection.tsx tests/seo/build-output.test.ts
+git commit -m "fix: keep every FAQ answer in the page so crawlers can read it"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 13 ================= -->
+<section id="task-13" style="--h:60">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 13</span>Image loading</h2></summary>
+    <div class="card accent-card reveal"><p style="margin:0">React 19 adds a <code>&lt;link rel=preload as=image&gt;</code> for every server-rendered <code>&lt;img&gt;</code> that isn't lazy, so the home page preloads 12 images. Meanwhile the image at the top of <code>/projects</code> is lazy.</p></div>
+    <div class="kpis reveal">
+      <div class="kpi" style="--h:0"><div class="v">12</div><div class="l">image preloads on <code>/</code> today</div></div>
+      <div class="kpi" style="--h:120"><div class="v">≤ 3</div><div class="l">allowed by the test</div></div>
+      <div class="kpi" style="--h:60"><div class="v">2</div><div class="l">left after the fix, both for the logo above the fold</div></div>
+    </div>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-modify">modify</span> <code>src/components/sections/Work.tsx:32-39</code>, <code>src/components/sections/Testimonials.tsx:15</code>, <code>src/routes/work.tsx:74</code></li>
+        <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test</strong></p>
+<pre class="code" data-lang="ts"><code>describe('image loading', () =&gt; {
+  it('home preloads at most 3 images', () =&gt; {
+    expect(page('/').querySelectorAll('link[rel="preload"][as="image"]').length).toBeLessThanOrEqual(3)
+  })
+
+  it('/projects loads the first card image eagerly and the rest lazily', () =&gt; {
+    const imgs = [...page('/projects').querySelectorAll('main img')]
+    expect(imgs[0]?.getAttribute('loading')).not.toBe('lazy')
+    expect(imgs.slice(1).every((img) =&gt; img.getAttribute('loading') === 'lazy')).toBe(true)
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected: <code>expected 12 to be less than or equal to 3</code>, and <code>expected 'lazy' not to be 'lazy'</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Change the loading attributes</strong></p>
+        <ul>
+          <li><strong><code>src/components/sections/Work.tsx</code>:</strong> add <code>loading="lazy"</code> to the <code>&lt;img&gt;</code>, next to <code>decoding="async"</code>. The carousel is below the fold.</li>
+          <li><strong><code>src/components/sections/Testimonials.tsx:15</code>:</strong> use <code>&lt;img src={photo} alt={item.name} loading="lazy" className="h-full w-full object-cover" /&gt;</code>.</li>
+          <li><strong><code>src/routes/work.tsx:74</code>:</strong> replace <code>loading="lazy"</code> with <code>loading={i === 0 ? 'eager' : 'lazy'}</code>. <code>i</code> is the <code>projects.map</code> index.</li>
+        </ul></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: all pass. Two preloads remain on <code>/</code>, both for the logo above the fold.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/components/sections/Work.tsx src/components/sections/Testimonials.tsx src/routes/work.tsx tests/seo/build-output.test.ts
+git commit -m "perf: lazy-load images below the fold and load the first project card first"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 14 ================= -->
+<section id="task-14" style="--h:210">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 14</span>Quote form accessibility</h2></summary>
+    <div class="grid-2 reveal">
+      <div class="card accent-card">
+        <h4>Problem</h4>
+        <ul>
+          <li>The <code>&lt;label&gt;</code>s aren't bound to their inputs, so the fields have no accessible name.</li>
+          <li>There are no autofill hints.</li>
+          <li>The steps aren't grouped or announced to screen readers.</li>
+        </ul>
+      </div>
+      <div class="card files">
+        <h4>Files</h4>
+        <ul>
+          <li><span class="chip c-create">create</span> <code>e2e/quote-form-a11y.spec.ts</code></li>
+          <li><span class="chip c-modify">modify</span> <code>src/components/forms/QuoteForm.tsx</code> (lines 1, ~124-140, ~162, ~258, ~271-282, ~345-395)</li>
+        </ul>
+      </div>
+    </div>
+    <figure class="diagram reveal">
+      <figcaption>Quote form steps the e2e test walks through</figcaption>
+      <pre class="mermaid">
+stateDiagram-v2
+  state "What are we building?" as S0
+  state "Where are you right now?" as S1
+  state "What's your budget range?" as S2
+  state "When do you need it?" as S3
+  state "Last step: who are we talking to?" as S4
+  [*] --> S0
+  S0 --> S1: pick first option
+  S1 --> S2: pick first option
+  S2 --> S3: pick first option
+  S3 --> S4: pick first option
+  S4 --> [*]: name, company, email, phone, notes
+      </pre>
+    </figure>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Write the failing e2e test.</strong> Create <code>e2e/quote-form-a11y.spec.ts</code>:</p>
+<pre class="code" data-lang="ts"><code>import { test, expect } from '@playwright/test'
+
+const STEPS = ['What are we building?', 'Where are you right now?', "What's your budget range?", 'When do you need it?']
+
+test('quote form steps are labelled groups and contact fields have names and autofill hints', async ({ page }) =&gt; {
+  await page.goto('/quote')
+  for (const question of STEPS) {
+    await page.getByRole('group', { name: question }).getByRole('button').first().click()
+  }
+  const contact = page.getByRole('group', { name: 'Last step — who are we talking to?' })
+  await expect(contact.getByLabel('Your name')).toHaveAttribute('autocomplete', 'name')
+  await expect(contact.getByLabel('Company')).toHaveAttribute('autocomplete', 'organization')
+  await expect(contact.getByLabel('Work email')).toHaveAttribute('autocomplete', 'email')
+  await expect(contact.getByLabel('Phone / WhatsApp')).toHaveAttribute('autocomplete', 'tel')
+  await expect(contact.getByLabel('Anything else?')).toHaveAttribute('name', 'notes')
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> With <code>pnpm dev</code> running, run <code>PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm test:e2e e2e/quote-form-a11y.spec.ts</code>. Expected: <code>Test timeout of 30000ms exceeded</code> while waiting for <code>getByRole('group', { name: 'What are we building?' })</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Bind every label by wrapping its control.</strong> Replace the <code>Field</code> component with:</p>
+<pre class="code" data-lang="tsx"><code>function Field({
+  label,
+  required,
+  children,
+}: {
+  label: string
+  required?: boolean
+  children: React.ReactNode
+}) {
+  // ponytail: wrapping the control in its &lt;label&gt; names it natively, no ids needed
+  return (
+    &lt;label className="block"&gt;
+      &lt;span className="mb-2 block text-[13px] font-medium text-[var(--c-body)]"&gt;
+        {label}
+        {required &amp;&amp; &lt;span aria-hidden="true" className="ms-1 text-[#F55E00]"&gt;*&lt;/span&gt;}
+      &lt;/span&gt;
+      {children}
+    &lt;/label&gt;
+  )
+}</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Add <code>name</code> and <code>autoComplete</code> to the contact fields</strong> in the <code>state.step === 4</code> form. Keep the other props:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Field</th><th>Add</th></tr></thead>
+            <tbody>
+              <tr><td>name input</td><td><code>name="name" autoComplete="name"</code></td></tr>
+              <tr><td>company input</td><td><code>name="company" autoComplete="organization"</code></td></tr>
+              <tr><td>email input</td><td><code>name="email" autoComplete="email"</code></td></tr>
+              <tr><td>phone input</td><td><code>name="phone" autoComplete="tel"</code></td></tr>
+              <tr><td>notes textarea</td><td><code>name="notes"</code></td></tr>
+            </tbody>
+          </table>
+        </div></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Group and announce the steps</strong></p>
+        <ul>
+          <li><strong>Line 1:</strong> <code>import { useId, useReducer, useState } from 'react'</code></li>
+          <li><strong>After <code>const [error, setError] = useState('')</code>:</strong> <code>const questionId = useId()</code></li>
+          <li><strong>The step counter row</strong> (<code>&lt;div className="mb-3 flex items-center justify-between font-mono ..."&gt;</code>): add <code>aria-live="polite"</code>.</li>
+          <li><strong>The keyed <code>&lt;motion.div key={state.step} ...&gt;</code>:</strong> add <code>role="group" aria-labelledby={questionId}</code>.</li>
+          <li><strong>The question <code>&lt;p className="mb-6 font-[family-name:var(--font-display)] ..."&gt;</code>:</strong> add <code>id={questionId}</code>.</li>
+          <li><strong>The error:</strong> <code>{error &amp;&amp; &lt;p role="alert" className="text-sm text-[#E8003D]"&gt;{error}&lt;/p&gt;}</code></li>
+        </ul></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6: Run the test to see it pass.</strong> Run the same command. Expected: 1 passed. Then check by hand: click the "Your name" label and confirm the input gets focus.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 7 done"><p><strong>Step 7: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add src/components/forms/QuoteForm.tsx e2e/quote-form-a11y.spec.ts
+git commit -m "fix: label, autofill and announce the quote form steps"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 15 ================= -->
+<section id="task-15" style="--h:90">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 15</span>Generate the sitemap at build time</h2></summary>
+    <div class="card accent-card reveal"><p style="margin:0"><code>public/sitemap.xml</code> was written by hand and is stale: it has 38 URLs and misses 10 posts.</p></div>
+    <div class="card files reveal">
+      <h4>Files</h4>
+      <ul>
+        <li><span class="chip c-create">create</span> <code>scripts/sitemap.mjs</code></li>
+        <li><span class="chip c-modify">modify</span> <code>package.json</code> (<code>build</code>)</li>
+        <li><span class="chip c-delete">delete</span> <code>public/sitemap.xml</code></li>
+        <li>Test: <code>tests/seo/build-output.test.ts</code></li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Add the failing test</strong></p>
+<pre class="code" data-lang="ts"><code>describe('sitemap.xml', () =&gt; {
+  it('lists exactly the canonical URL of every indexable page', () =&gt; {
+    const xml = readFileSync(join(DIST, 'sitemap.xml'), 'utf8')
+    const locs = [...xml.matchAll(/&lt;loc&gt;([^&lt;]+)&lt;\/loc&gt;/g)].map((m) =&gt; m[1]).sort()
+    const canonicals = paths
+      .map((p) =&gt; page(p))
+      .filter((doc) =&gt; !(meta(doc, 'robots') ?? '').includes('noindex'))
+      .map((doc) =&gt; doc.querySelector('link[rel="canonical"]')?.getAttribute('href'))
+      .sort()
+    expect(locs).toEqual(canonicals)
+  })
+})</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run the test to see it fail.</strong> Run <code>pnpm test:seo</code>. Expected: the arrays differ (38 entries against 48).</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Create <code>scripts/sitemap.mjs</code></strong></p>
+<pre class="code" data-lang="js"><code>// Writes dist/client/sitemap.xml from the canonical link of every prerendered page.
+// Runs after `vite build` (package.json "build"); throws, failing the build, when an
+// indexable page has no canonical.
+// ponytail: no &lt;lastmod&gt;, because posts only record a month; add it when pages carry a real modified date.
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join, sep } from 'node:path'
+
+const DIST = 'dist/client'
+const pages = readdirSync(DIST, { recursive: true }).filter((f) =&gt; f === 'index.html' || f.endsWith(`${sep}index.html`))
+
+const locs = new Set()
+for (const file of pages) {
+  const html = readFileSync(join(DIST, file), 'utf8')
+  if (/&lt;meta name="robots" content="[^"]*noindex/.test(html)) continue
+  const loc = html.match(/&lt;link rel="canonical" href="([^"]+)"/)?.[1]
+  if (!loc) throw new Error(`sitemap: ${file} is indexable but has no canonical link`)
+  locs.add(loc)
+}
+
+const urls = [...locs].sort().map((loc) =&gt; `  &lt;url&gt;&lt;loc&gt;${loc}&lt;/loc&gt;&lt;/url&gt;`).join('\n')
+writeFileSync(
+  join(DIST, 'sitemap.xml'),
+  `&lt;?xml version="1.0" encoding="UTF-8"?&gt;\n&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;\n${urls}\n&lt;/urlset&gt;\n`,
+)
+console.log(`sitemap.xml: ${locs.size} URLs from ${pages.length} pages`)</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Run it after every build, and delete the hand-written file.</strong> In <code>package.json</code>, set <code>"build": "vite build &amp;&amp; node scripts/sitemap.mjs"</code>. Then run <code>git rm -q public/sitemap.xml</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Run the tests to see them pass.</strong> Run <code>pnpm test:seo</code>. Expected: the build prints <code>sitemap.xml: 48 URLs from 48 pages</code>, and all tests pass.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6: Commit.</strong> The deletion is already staged.</p>
+<pre class="code" data-lang="bash"><code>git add scripts/sitemap.mjs package.json tests/seo/build-output.test.ts
+git commit -m "build: generate sitemap.xml from the prerendered pages"</code></pre></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= TASK 16 ================= -->
+<section id="task-16" style="--h:230">
+  <details class="fold" open>
+    <summary><h2><span class="task-no">TASK 16</span>Hosting rules</h2></summary>
+    <div class="grid-2 reveal">
+      <div class="card accent-card">
+        <h4>Problems on production</h4>
+        <ul>
+          <li>An SPA fallback serves the home page with HTTP 200 for every unknown URL (soft 404s).</li>
+          <li>Canonical URLs get a trailing-slash 301.</li>
+          <li>www returns 200.</li>
+          <li><code>/work</code>, <code>/blog</code> and <code>/index.html</code> return 200.</li>
+        </ul>
+      </div>
+      <div class="card files">
+        <h4>Files</h4>
+        <ul>
+          <li><span class="chip c-create">create</span> <code>scripts/check-hosting.sh</code></li>
+          <li><span class="chip c-replace">replace</span> <code>public/.htaccess</code></li>
+        </ul>
+      </div>
+    </div>
+    <figure class="diagram reveal">
+      <figcaption>How the new <code>.htaccess</code> handles a request, in rule order</figcaption>
+      <pre class="mermaid">
+flowchart TD
+  R["Incoming request"] --> W{"Host is www.jayed.studio?"}
+  W -- yes --> W1["1. 301 to https://jayed.studio, one hop"]
+  W -- no --> L{"Legacy work or blog path?"}
+  L -- yes --> L1["2. 301 to /projects or /blogs, same slug"]
+  L -- no --> I{"Requested index.html?"}
+  I -- yes --> I1["3. 301 to the clean URL"]
+  I -- no --> T{"Directory with a trailing slash?"}
+  T -- yes --> T1["4. 301 to the slashless URL"]
+  T -- no --> D{"Slashless directory that has index.html?"}
+  D -- yes --> D1["5. Serve the prerendered index.html, 200"]
+  D -- no --> F{"Real file?"}
+  F -- yes --> F1["Serve the file"]
+  F -- no --> N["ErrorDocument 404 to /404.html, noindex"]
+      </pre>
+    </figure>
+    <ol class="steps">
+      <li class="reveal"><input type="checkbox" aria-label="Step 1 done"><p><strong>Step 1: Write the post-deploy check.</strong> Create <code>scripts/check-hosting.sh</code>:</p>
+<pre class="code" data-lang="bash"><code>#!/usr/bin/env bash
+# Post-deploy check of the .htaccess rules. Exits 1 on any mismatch.
+# Usage: bash scripts/check-hosting.sh [https://jayed.studio]
+set -u
+BASE=${1:-https://jayed.studio}
+HOST=${BASE#https://}
+fail=0
+
+check() { # url expected-status [expected-location]
+  read -r code loc &lt; &lt;(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$1")
+  if [ "$code" = "$2" ] &amp;&amp; [ "${3:-}" = "${loc:-}" ]; then
+    echo "PASS $2 $1 ${3:-}"
+  else
+    echo "FAIL $1: expected $2 ${3:-}, got $code ${loc:-}"
+    fail=1
+  fi
+}
+
+check "https://www.$HOST/about"          301 "$BASE/about"
+check "http://$HOST/about"               301 "$BASE/about"
+check "$BASE/projects/samama/"           301 "$BASE/projects/samama"
+check "$BASE/projects/samama"            200
+check "$BASE/index.html"                 301 "$BASE/"
+check "$BASE/about/index.html"           301 "$BASE/about"
+check "$BASE/work"                       301 "$BASE/projects"
+check "$BASE/work/samama"                301 "$BASE/projects/samama"
+check "$BASE/blog"                       301 "$BASE/blogs"
+check "$BASE/blog/building-for-the-gulf" 301 "$BASE/blogs/building-for-the-gulf"
+check "$BASE/no-such-page"               404
+check "$BASE/assets/missing.js"          404
+check "$BASE/robots.txt"                 200
+check "$BASE/sitemap.xml"                200
+exit $fail</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 2 done"><p><strong>Step 2: Run it against today's production to see it fail.</strong> Run <code>bash scripts/check-hosting.sh; echo "exit $?"</code>. Expected: production still serves the April build and its SPA fallback, so most lines FAIL. For example: <code>www ... got 200</code>, <code>/projects/samama got 301 .../samama/</code>, <code>/no-such-page got 200</code>. It ends with <code>exit 1</code>. <code>http://</code> already PASSES, because Hostinger forces HTTPS.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 3 done"><p><strong>Step 3: Replace <code>public/.htaccess</code> with the corrected file.</strong> This is the audit's <code>fixes/htaccess.txt</code> with the duplicated <code>Options -Indexes</code> block removed and two comment references updated.</p>
+<pre class="code" data-lang="apache"><code># =============================================================================
+# jayed.studio  .htaccess  -- Hostinger / LiteSpeed
+# Upload to public_html/.htaccess together with the dist/client contents.
+#
+# WHY THE OLD FILE WAS WRONG
+#  - "RewriteRule . /index.html [L]" served the HOME page with HTTP 200 for every
+#    unknown URL (/anything, /work/x, /blog/x, /assets/x): soft 404s + duplicate
+#    content. Every real route is prerendered to &lt;route&gt;/index.html (vite.config.ts
+#    prerender.crawlLinks + autoSubfolderIndex; 48 pages in dist/client), so the
+#    SPA fallback is no longer needed and is removed. Unknown URLs now get the real
+#    404 (ErrorDocument -&gt; /404.html, which carries &lt;meta name="robots" content="noindex"&gt;).
+#  - The only routes that were NOT prerendered are /work, /work/:slug, /blog,
+#    /blog/:slug (src/routes/work.tsx:44, work_.$slug.tsx:337, blog.tsx:9,
+#    blog_.$slug.tsx:18). They are client-side redirect() loaders. Crawlers need
+#    real 301s, so they are handled here instead.
+#  - Apache/LiteSpeed 301s /projects/samama -&gt; /projects/samama/ (directory slash),
+#    but canonicals, sitemap and og:url all use NO trailing slash. We make the
+#    server agree with the build: slashless is the single canonical form.
+#  - www.jayed.studio returned 200 (duplicate host). Now 301 to the apex.
+# =============================================================================
+
+# Real 404 for anything that is not a file (also fixes /assets/missing.js = 200)
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
+
+# Slashless URLs: stop mod_dir from adding "/" itself; we route explicitly below.
+# TO CONFIRM on LiteSpeed after upload (see test list at the bottom). If
+# "DirectorySlash Off" is ignored, delete this line AND the two "slash" rules and
+# instead change canonical/og:url/sitemap to the trailing-slash form in the build.
+DirectorySlash Off
+DirectoryIndex index.html
+# With DirectorySlash Off a slashless request for a folder without index.html
+# could list its files, so directory listings are switched off explicitly.
+Options -Indexes
+
+&lt;IfModule mod_rewrite.c&gt;
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. www -&gt; apex, https, ONE hop (also covers http://www)
+  RewriteCond %{HTTP_HOST} ^www\.jayed\.studio$ [NC]
+  RewriteRule ^ https://jayed.studio%{REQUEST_URI} [R=301,L]
+
+  # 2. Legacy April-build paths -&gt; new equivalents (permanent).
+  #    Slugs are identical. Checked 2026-12-06: all 38 URLs in the live sitemap
+  #    exist in the new build. A slug that does not exist gets the real 404.
+  RewriteRule ^work/?$              /projects        [R=301,L]
+  RewriteRule ^work/(.+?)/?$        /projects/$1     [R=301,L]
+  RewriteRule ^blog/?$              /blogs           [R=301,L]
+  RewriteRule ^blog/(.+?)/?$        /blogs/$1        [R=301,L]
+
+  # 3. /index.html and /x/index.html -&gt; clean URL
+  RewriteCond %{THE_REQUEST} \s/(.*?)index\.html[\s?]
+  RewriteRule ^(.*?)/?index\.html$ /$1 [R=301,L,NE]
+
+  # 4. Trailing slash -&gt; none (directories only; "/" itself is untouched)
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # 5. Slashless directory request -&gt; its prerendered index.html (internal, 200)
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.+)$ /$1/index.html [L]
+
+  # NO SPA fallback: anything else falls through to ErrorDocument 404.
+&lt;/IfModule&gt;
+
+# --- Security headers (transport_check.py on the live host: all missing) -------
+# Hostinger already injects "Content-Security-Policy: upgrade-insecure-requests";
+# do NOT add a full CSP here without testing: the root shell has an inline
+# anti-flash script (src/routes/__root.tsx:~17) and Google Fonts.
+&lt;IfModule mod_headers.c&gt;
+  # HSTS: add includeSubDomains/preload only after confirming every subdomain is HTTPS
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  # JS and CSS are content-hashed in /assets (the build has no other .js/.css),
+  # so they can be cached forever. Images in /public keep their file names when
+  # replaced, so they get 7 days. HTML must revalidate so deploys show up.
+  &lt;FilesMatch "\.(js|css|woff2?)$"&gt;
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  &lt;/FilesMatch&gt;
+  &lt;FilesMatch "\.(png|jpe?g|webp|avif|gif|svg|ico)$"&gt;
+    Header set Cache-Control "public, max-age=604800"
+  &lt;/FilesMatch&gt;
+  &lt;FilesMatch "\.(html|xml|txt|json)$"&gt;
+    Header set Cache-Control "no-cache"
+  &lt;/FilesMatch&gt;
+&lt;/IfModule&gt;
+
+# =============================================================================
+# POST-DEPLOY TESTS (curl -sI; expect):
+#  https://www.jayed.studio/about              301 -&gt; https://jayed.studio/about
+#  http://jayed.studio/about                   301 -&gt; https://jayed.studio/about (1 hop)
+#  /projects/samama/                           301 -&gt; /projects/samama
+#  /projects/samama                            200 (served from projects/samama/index.html)
+#  /index.html , /about/index.html             301 -&gt; / , /about
+#  /work  /work/samama  /blog  /blog/&lt;slug&gt;    301 -&gt; /projects, /projects/samama, /blogs, /blogs/&lt;slug&gt;
+#  /no-such-page  /assets/missing.js           404 (not 200)
+#  /robots.txt /sitemap.xml                    200, and no redirect loop on any URL above
+#  Automated: bash scripts/check-hosting.sh
+# =============================================================================</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 4 done"><p><strong>Step 4: Check that the build ships it.</strong> Run <code>pnpm build &amp;&amp; cmp public/.htaccess dist/client/.htaccess &amp;&amp; echo same</code>. Expected: <code>same</code>.</p></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 5 done"><p><strong>Step 5: Commit</strong></p>
+<pre class="code" data-lang="bash"><code>git add scripts/check-hosting.sh public/.htaccess
+git commit -m "fix: real 404s, slashless canonical URLs and www redirect in .htaccess"</code></pre></li>
+      <li class="reveal"><input type="checkbox" aria-label="Step 6 done"><p><strong>Step 6 (after the deploy that follows Plan 2): run the check against production.</strong> Run <code>bash scripts/check-hosting.sh</code>. Expected: every line PASSES, with exit 0. If only the two trailing-slash lines fail, LiteSpeed ignored <code>DirectorySlash Off</code>. Use the fallback described in the file:</p>
+        <ul>
+          <li>Delete <code>DirectorySlash Off</code> and rules 4 and 5.</li>
+          <li>Change <code>seoHead()</code> so canonical and <code>og:url</code> end in <code>/</code> (the sitemap follows automatically).</li>
+        </ul></li>
+    </ol>
+  </details>
+</section>
+
+<!-- ================= AFTER ================= -->
+<section id="after" style="--h:195">
+  <details class="fold" open>
+    <summary><h2><span class="h-dot"></span>After this plan</h2></summary>
+
+    <figure class="diagram reveal">
+      <figcaption>What comes next</figcaption>
+      <pre class="mermaid">
+mindmap
+  root((After this plan))
+    Plan 2
+      Quote form backend, the deploy blocker
+      Mobile conversion
+    Plan 3
+      Content
+    Plan 4
+      Arabic pages under ar
+    Plan 5
+      Performance
+    Owner decisions
+      AI training policy
+      Instagram profile
+    Off site
+      Search Console and Bing
+      Directory profiles
+      Client credit links
+    30 day recheck
+      2027-01-05
+      </pre>
+    </figure>
+
+    <figure class="diagram reveal">
+      <figcaption>Deploy order</figcaption>
+      <pre class="mermaid">
+stateDiagram-v2
+  state "This plan, Tasks 1-16" as P1
+  state "Plan 2: quote-form backend" as P2
+  state "Deploy" as D
+  state "Task 16 Step 6: check-hosting.sh on production" as C
+  state "30-day recheck, 2027-01-05" as R
+  [*] --> P1
+  P1 --> P2: do not deploy yet
+  P2 --> D
+  D --> C
+  C --> R
+  R --> [*]
+      </pre>
+    </figure>
+
+    <div class="card accent-card reveal" style="--accent:hsl(0 var(--sat) var(--lum))">
+      <h4>Plan 2: quote-form backend (the deploy blocker) and mobile conversion</h4>
+      <ul>
+        <li>Resend stays the email provider in every option. What's still open is where the code that calls Resend runs: a Node.js app on Hostinger with no code changes, or a PHP endpoint on the static host that calls Resend's API.</li>
+        <li>Mobile conversion: keep the WhatsApp button clear of the cookie toast, and add a compact quote button to the mobile header.</li>
+      </ul>
+    </div>
+    <div class="card accent-card reveal" style="--accent:hsl(340 var(--sat) var(--lum))">
+      <h4>Plan 3: content</h4>
+      <ul>
+        <li><code>/services/websites</code>, <code>/services/mobile-apps</code>, <code>/services/ecommerce</code></li>
+        <li><code>/pricing</code> with your own price ranges</li>
+        <li>city pages rebuilt with genuinely local content</li>
+        <li>named founder and team bios, with person bylines on posts</li>
+        <li>case studies of 600+ words with verified figures</li>
+        <li>blog hub-and-spoke links from every post to a hub and a commercial page, expanding or merging the ~200-word posts, and citing sources</li>
+      </ul>
+    </div>
+    <div class="grid-2 reveal">
+      <div class="card accent-card" style="--accent:hsl(170 var(--sat) var(--lum))">
+        <h4>Plan 4</h4>
+        <p style="margin:0">Server-rendered Arabic pages under <code>/ar/</code>, with reciprocal hreflang.</p>
+      </div>
+      <div class="card accent-card" style="--accent:hsl(60 var(--sat) var(--lum))">
+        <h4>Plan 5: performance</h4>
+        <p style="margin:0">Self-host the fonts and load the Arabic font only for Arabic, split out the quote form and the Arabic strings, use LazyMotion, and replace the <code>opacity:0</code> reveals.</p>
+      </div>
+      <div class="card accent-card" style="--accent:hsl(280 var(--sat) var(--lum))">
+        <h4>Owner decisions</h4>
+        <ul>
+          <li>the AI-training policy (robots <code>Content-Signal</code> and <code>llms.txt</code>)</li>
+          <li>whether <code>instagram.com/jayed.studio</code> is the official profile (if so, add it to <code>sameAs</code> in Task 5's component)</li>
+        </ul>
+      </div>
+      <div class="card accent-card" style="--accent:hsl(210 var(--sat) var(--lum))">
+        <h4>Off-site</h4>
+        <ul>
+          <li>verify Google Search Console and Bing Webmaster Tools, and submit <code>https://jayed.studio/sitemap.xml</code></li>
+          <li>create Clutch, GoodFirms and Sortlist profiles and a Cairo Business Profile</li>
+          <li>ask clients for credit links</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card accent-card reveal" style="--accent:hsl(120 var(--sat) var(--lum)); margin-top:14px">
+      <h4>30-day recheck (2027-01-05)</h4>
+      <ul>
+        <li><code>bash scripts/check-hosting.sh</code></li>
+        <li>Rich Results Test on <code>/</code>, <code>/projects/samama</code> and <code>/blogs/local-seo-bible-2026</code></li>
+        <li>Search Console: 48 URLs processed, no soft 404s</li>
+        <li>PageSpeed mobile on <code>/</code> and <code>/projects/samama</code></li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+  </main>
+</div>
+
+<footer>
+  Source: <code>2026-12-06-technical-seo-fixes.md</code>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // theme toggle
+  var btn = document.getElementById('theme-toggle');
+  function label() { btn.textContent = root.dataset.theme === 'light' ? '☾ Dark' : '☀ Light'; }
+  label();
+  btn.addEventListener('click', function () {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('seo-plan-theme', root.dataset.theme); } catch (e) {}
+    label();
+  });
+
+  // reading progress
+  var bar = document.getElementById('progress');
+  function progress() {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + '%';
+  }
+  addEventListener('scroll', progress, { passive: true });
+  addEventListener('resize', progress);
+  progress();
+
+  // scroll reveal
+  var reveals = document.querySelectorAll('.reveal');
+  if (reduced || !('IntersectionObserver' in window)) {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var ro = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    reveals.forEach(function (el) { ro.observe(el); });
+  }
+
+  // scroll spy
+  var links = {};
+  document.querySelectorAll('nav.toc a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var so = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].classList.remove('active'); });
+        var a = links[e.target.id];
+        if (a) {
+          a.classList.add('active');
+          var nav = a.closest('nav');
+          if (nav.scrollHeight > nav.clientHeight) {
+            var top = a.offsetTop - nav.clientHeight / 2;
+            nav.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
+          }
+        }
+      });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    document.querySelectorAll('main section[id]').forEach(function (s) { so.observe(s); });
+  }
+
+  // filter chips
+  document.querySelectorAll('[data-filter-group]').forEach(function (group) {
+    var items = document.querySelectorAll(group.dataset.target);
+    group.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-filter]');
+      if (!b) return;
+      group.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      var f = b.dataset.filter;
+      items.forEach(function (it) {
+        var cats = (it.dataset.cat || '').split(' ');
+        it.classList.toggle('is-hidden', f !== 'all' && cats.indexOf(f) === -1);
+        if (f !== 'all') it.classList.add('in');
+      });
+    });
+  });
+
+  // click-to-copy on path-like inline code
+  var pathLike = /(^|[\s'"`(])[\w.~@$-]*\/|\.(tsx?|jsx?|mjs|json|sh|md|png|svg|xml|txt|html|htaccess|csv|css)\b|:\d+/;
+  document.querySelectorAll(':not(pre) > code').forEach(function (c) {
+    var t = c.textContent.trim();
+    if (!pathLike.test(t) || t.length > 140) return;
+    c.classList.add('copy');
+    c.setAttribute('title', 'Click to copy');
+    c.setAttribute('tabindex', '0');
+    c.setAttribute('role', 'button');
+  });
+  function copy(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (res) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove(); res();
+    });
+  }
+  function doCopy(el) {
+    copy(el.textContent.trim()).then(function () {
+      el.classList.add('copied');
+      setTimeout(function () { el.classList.remove('copied'); }, 1200);
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('code.copy');
+    if (el && !ev.target.closest('a.task-card')) { ev.preventDefault(); doCopy(el); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('code.copy')) { ev.preventDefault(); doCopy(ev.target); }
+  });
+
+  // step checkboxes persist
+  document.querySelectorAll('ol.steps > li > input[type="checkbox"]').forEach(function (cb, i) {
+    var key = 'seo-plan-step-' + i;
+    try { cb.checked = localStorage.getItem(key) === '1'; } catch (e) {}
+    cb.parentElement.classList.toggle('done', cb.checked);
+    cb.addEventListener('change', function () {
+      cb.parentElement.classList.toggle('done', cb.checked);
+      try { localStorage.setItem(key, cb.checked ? '1' : '0'); } catch (e) {}
+    });
+  });
+
+  // print: open everything
+  addEventListener('beforeprint', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+    reveals.forEach(function (el) { el.classList.add('in'); });
+  });
+})();
+</script>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  const theme = document.documentElement.dataset.theme === 'light' ? 'default' : 'dark';
+  mermaid.initialize({ startOnLoad:true, theme });
+</script>
+</body>
+</html>

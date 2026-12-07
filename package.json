@@ -7,9 +7,10 @@
   },
   "scripts": {
     "dev": "vite dev --port 3000",
-    "build": "vite build",
+    "build": "vite build && node scripts/sitemap.mjs",
     "preview": "vite preview",
-    "test": "vitest run --exclude 'e2e/**' --passWithNoTests",
+    "test": "vitest run --exclude 'tests/seo/**' --passWithNoTests",
+    "test:seo": "pnpm build && vitest run tests/seo",
     "test:e2e": "playwright test"
   },
   "dependencies": {

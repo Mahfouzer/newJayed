@@ -1,4 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
+import { notFoundHead, seoHead } from '../lib/seo'
+import { translations } from '../lib/i18n'
+import { BreadcrumbSchema } from '../components/seo/BreadcrumbSchema'
 import { ProjectDetailPageInner, getWorkCaseMeta } from './work_.$slug'
 
 export { getWorkCaseMeta } from './work_.$slug'
@@ -6,30 +9,19 @@ export { getWorkCaseMeta } from './work_.$slug'
 export const Route = createFileRoute('/projects_/$slug')({
   head: ({ params }) => {
     const m = getWorkCaseMeta(params.slug)
-    const title = m?.title ?? 'Project | Jayed Studio'
-    const desc = m?.description ?? ''
-    const url = `https://jayed.studio/projects/${params.slug}`
-    return {
-      meta: [
-        { title },
-        { name: 'description', content: desc },
-        { property: 'og:url', content: url },
-        { property: 'og:title', content: title },
-        { property: 'og:description', content: desc },
-        { property: 'og:image', content: 'https://jayed.studio/icon.png' },
-        { name: 'twitter:title', content: title },
-        { name: 'twitter:description', content: desc },
-        { name: 'twitter:image', content: 'https://jayed.studio/icon.png' },
-      ],
-      links: [{ rel: 'canonical', href: url }],
-    }
+    return m ? seoHead({ path: `/projects/${params.slug}`, title: m.title, description: m.description }) : notFoundHead(translations.en.pageMeta.workUnknown.title)
   },
   component: ProjectDetailPage,
 })
 
 function ProjectDetailPage() {
   const { slug } = Route.useParams()
-  if (!getWorkCaseMeta(slug)) throw notFound()
-  return <ProjectDetailPageInner slug={slug} />
+  const meta = getWorkCaseMeta(slug)
+  if (!meta) throw notFound()
+  return (
+    <>
+      <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Projects', path: '/projects' }, { name: meta.name, path: `/projects/${slug}` }]} />
+      <ProjectDetailPageInner slug={slug} />
+    </>
+  )
 }
-

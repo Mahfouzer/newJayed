@@ -326,6 +326,51 @@ export function getPostMeta(slug: string): PostMeta | undefined {
   return postsMeta.find((p) => p.slug === slug)
 }
 
+/**
+ * Search titles and descriptions that differ from the on-page copy, from the SEO audit of
+ * 2026-12-06: titles 30-60 characters ending in "| Jayed Studio", descriptions up to 160.
+ */
+const POST_SEO: Record<string, { title?: string; description?: string }> = {
+  'local-seo-bible-2026': { title: 'The Local SEO Bible: Ranking Guide for 2026 | Jayed Studio', description: 'A smart, funny, honest guide to actually ranking in local search in 2026: Google Business Profile, reviews, citations, schema and AI search.' },
+  'agent-era-quietly-arrived': { title: 'The Agent Era Has Quietly Arrived | Jayed Studio' },
+  'ai-model-avalanche-march-2026': { title: 'The AI Model Avalanche Is Real | Jayed Studio' },
+  'ai-politics-problem': { title: 'AI Has a Politics Problem | Jayed Studio', description: '$100 million in midterm lobbying, a cyberattack on the EU and Meta liability verdicts. The AI industry is running out of runway.' },
+  'ai-race-infrastructure-not-models': { description: 'SoftBank lined up $40 billion for OpenAI and Mistral raised $830M for chips and data centers. The AI race has moved to infrastructure.' },
+  'apple-google-siri-gemini': { title: "Apple and Google's Siri-Gemini Deal | Jayed Studio" },
+  'building-for-the-gulf': { title: 'What Western Agencies Get Wrong in the Gulf | Jayed Studio' },
+  'ctv-streaming-performance-channels-2026': { title: 'Streaming and CTV Are Performance Channels | Jayed Studio' },
+  'google-ads-losing-manual-control': { title: 'Google Took Control of Your Paid Campaigns | Jayed Studio' },
+  'gulf-compute-diplomacy-data-centers': { title: 'How the Gulf Turned Energy Into Compute | Jayed Studio', description: "Stargate UAE, Saudi Arabia's 6GW data center pipeline and Abu Dhabi's orbital data center pilot are rewriting how influence works." },
+  'gulf-data-sovereignty-hyperscalers': { title: 'The Gulf Wants Its Own Stack | Jayed Studio' },
+  'gulf-digital-transformation-business-opportunity': { title: 'Gulf Tech Is Now a Business Opportunity | Jayed Studio', description: "Abu Dhabi's Hub71, Riyadh's Digital City and Dubai's tech zones are built and funded. Now the region needs products, builders and operators." },
+  'linkedin-seo-channel-2026': { title: "LinkedIn Is One of 2026's Top SEO Channels | Jayed Studio", description: "AI systems mine LinkedIn for credible, current answers, especially in B2B. If your team isn't publishing there, you're invisible to buyers." },
+  'saudi-arabia-year-of-ai-2026': { title: 'Saudi Arabia Declared 2026 the Year of AI | Jayed Studio', description: "The Kingdom has built the world's largest government data center, trained over 11,000 AI specialists and committed $20 billion to infrastructure." },
+  'seo-dying-ai-overviews-data': { title: 'SEO Is Dying (Again). The Numbers Back It Up | Jayed Studio', description: "Google's AI Mode just hit 75 million daily users and organic click-through rates have collapsed. Your traffic is no longer guaranteed." },
+  'verification-converts-not-visibility': { title: "Visibility Doesn't Convert. Verification Does | Jayed Studio", description: "Media mentions, authority backlinks and certifications now influence conversion rates. If you can't be verified, you can't be trusted." },
+  'net-11-php-86-boring-upgrades': { title: '.NET 11 and PHP 8.6: The Boring Upgrades | Jayed Studio' },
+  'ai-costs-and-your-budget': { title: 'AI Is Getting Priced: Plan Your Budget | Jayed Studio' },
+}
+
+/** Search title and description for a post: the audited override when there is one, otherwise title + brand and subtitle. */
+export function postSeo(post: PostMeta): { title: string; description: string } {
+  const o = POST_SEO[post.slug] ?? {}
+  return { title: o.title ?? `${post.title} | Jayed Studio`, description: o.description ?? post.subtitle }
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/**
+ * 'April 2026' -> '2026-04': ISO 8601 at month precision, because posts only record a month.
+ * Throws on any other format so the prerender fails loudly. (`new Date()` is avoided because
+ * the timezone shift can turn 1 April into 31 March.)
+ */
+export function isoMonth(date: string): string {
+  const [month, year] = date.split(' ')
+  const m = MONTHS.indexOf(month) + 1
+  if (!m || !/^\d{4}$/.test(year ?? '')) throw new Error(`Unrecognised post date "${date}"`)
+  return `${year}-${String(m).padStart(2, '0')}`
+}
+
 /** Card / hero metadata (title, subtitle, category, readTime) for the current UI language. */
 export function getPostMetaForLang(
   post: PostMeta,

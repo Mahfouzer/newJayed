@@ -35,6 +35,7 @@ function ProjectCard({ project, cta }: { project: Project; cta: string }) {
           className="block aspect-[16/10] w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
           width={1600}
           height={1000}
+          loading="lazy"
           decoding="async"
         />
       </div>

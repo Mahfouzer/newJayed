@@ -410,7 +410,7 @@ export const translations = {
       moreFromJournal: 'More from the journal',
     },
     cityPage: {
-      heroHeadline: 'We build software that does the job.',
+      heroHeadline: 'We build websites and apps for {city} businesses.',
       heroSub:
         'Websites, mobile apps, and e-commerce for SMEs in {city} and across the Gulf.',
       heroTagline: 'Building what matters, shipping what works.',
@@ -516,18 +516,18 @@ export const translations = {
           'Websites, mobile apps, and e-commerce for SMEs in Egypt and the Gulf. On time. On budget. No overkill.',
       },
       work: {
-        title: 'Work | Jayed Studio',
+        title: 'Our Work: Web, App & E-commerce Projects | Jayed Studio',
         description:
-          'Selected software projects delivered for startups and SMEs in Egypt and the Gulf.',
+          'Selected software projects delivered for startups and SMEs in Egypt and the Gulf, from e-commerce stores to data dashboards.',
       },
       about: {
-        title: 'About - Jayed Studio | Good Enough.',
+        title: 'About Jayed Studio: Egyptian Software Studio | Jayed Studio',
         description:
           'An Egyptian software studio. We build websites, mobile apps, and e-commerce for SMEs across Egypt and the Gulf. Honest pricing. Real timelines.',
       },
       blog: {
-        title: 'Blog | Jayed Studio',
-        description: 'Thoughts on software, the Gulf market, and building things that last.',
+        title: 'Software & Gulf Market Blog | Jayed Studio',
+        description: 'Notes from a Cairo software studio on AI, web development, SEO and doing business in the Gulf.',
       },
       quote: {
         title: 'Get a Straight Quote | Jayed Studio',
@@ -549,29 +549,29 @@ export const translations = {
       },
       cities: {
         dubai: {
-          title: 'Custom Web & App Development in Dubai | Jayed',
+          title: 'Web & App Development in Dubai | Jayed Studio',
           description:
-            'Custom web and mobile app development for SMEs in Dubai. On time. On budget. No overkill. Free quotation in 24 hours.',
+            'Cairo studio building websites, apps and e-commerce for Dubai SMEs. We built the Dubai Sports World platform for SKMD. Quote in 24 hours.',
         },
         riyadh: {
-          title: 'Web & App Development for SMEs in Riyadh | Jayed',
+          title: 'Web & App Development in Riyadh | Jayed Studio',
           description:
-            'Custom web and mobile app development for SMEs in Riyadh. On time. On budget. Free quotation in 24 hours.',
+            'Websites, mobile apps and e-commerce for Riyadh SMEs from an Arabic-first Cairo studio. Websites take 4–8 weeks. Quote within 24 hours.',
         },
         kuwait: {
-          title: 'Website & App Development in Kuwait | Jayed',
+          title: 'Web & App Development in Kuwait | Jayed Studio',
           description:
-            'Websites, mobile apps, and e-commerce for SMEs in Kuwait. On time. On budget. No overkill. Free quotation in 24 hours.',
+            'Websites, mobile apps and e-commerce for Kuwait SMEs from an Arabic-first Cairo studio. Apps take 10–16 weeks. Quote within 24 hours.',
         },
         qatar: {
           title: 'Web & App Development in Qatar | Jayed Studio',
           description:
-            'Custom web and mobile app development for SMEs in Qatar. On time. On budget. Free quotation in 24 hours.',
+            'Websites, mobile apps and e-commerce for Qatar SMEs from an Arabic-first Cairo studio. E-commerce takes 6–12 weeks. Quote within 24 hours.',
         },
         cairo: {
-          title: 'Web & App Development in Egypt | Jayed Studio',
+          title: 'Web & App Development in Cairo | Jayed Studio',
           description:
-            'Websites, mobile apps, and e-commerce for SMEs in Egypt. On time. On budget. No overkill. Free quotation in 24 hours.',
+            'Based in Cairo: websites, mobile apps and e-commerce for Egyptian SMEs. Websites 4–8 weeks, apps 10–16 weeks. Quote within 24 hours.',
         },
       },
     },

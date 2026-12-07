@@ -1,18 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { BlogPage } from './blog'
+import { translations } from '../lib/i18n'
+import { seoHead } from '../lib/seo'
 
 export const Route = createFileRoute('/blogs')({
-  head: () => ({
-    meta: [
-      { title: 'Blogs | Jayed Studio' },
-      { name: 'description', content: 'Thoughts on software, the Gulf market, and building things that last.' },
-      { property: 'og:url', content: 'https://jayed.studio/blogs' },
-      { property: 'og:title', content: 'Blogs | Jayed Studio' },
-      { property: 'og:description', content: 'Thoughts on software, the Gulf market, and building things that last.' },
-      { property: 'og:image', content: 'https://jayed.studio/icon.png' },
-    ],
-    links: [{ rel: 'canonical', href: 'https://jayed.studio/blogs' }],
-  }),
+  head: () => seoHead({ path: '/blogs', ...translations.en.pageMeta.blog }),
   component: BlogPage,
 })
 

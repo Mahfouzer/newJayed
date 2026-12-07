@@ -71,7 +71,7 @@ export function WorkPage() {
                         onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = project.image! }}
                         alt={project.title}
                         className="block aspect-[16/10] w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
-                        loading="lazy"
+                        loading={i === 0 ? 'eager' : 'lazy'}
                         decoding="async"
                       />
                     ) : (
